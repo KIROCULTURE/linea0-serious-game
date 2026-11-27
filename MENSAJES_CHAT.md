@@ -17,3 +17,8 @@ Capturas en `docs/capturas/reporte_kiro/`. Corrige estos primero, además de lo 
 5. **Estaciones cortadas abajo** (Zona 1): las píldoras de la fila de números quedan recortadas por el borde o el panel inferior.
 6. **Punta de flecha de los arcos de salto:** sale chueca o despegada del final del arco. Tiene que seguir la dirección del arco y tocar su final.
 7. **Boletos atenuados:** cuando se apagan (después de partir), el texto blanco sobre azul claro casi no se lee. Atenúa con un tono gris y deja el texto legible, sin bajar la opacidad de todo el boleto.
+
+## 27 de noviembre, 02:30 · Fase 3: una sola mecánica
+El feedback dijo que el juego no se entiende y que los puzzles no tienen relación entre sí. Cambia el diseño completo: todo el juego es soltar boletos sobre la vía. Lee la sección "Fase 3" de `CLAUDE.md`, la sección 13 del GDD y mira `docs/una_mecanica.png`.
+
+Haz R1 y R2 sí o sí. R3 solo si queda uso. Esta noche no voy a revisar el avance desde el chat, para no gastar uso: si algo bloquea, decide lo más simple, anótalo en `AVANCE.md` y sigue.

@@ -545,3 +545,92 @@ Una sola pantalla, sin scroll:
 - **Prueba de los 5 minutos:** una persona que nunca vio el juego, solo con el `.exe`, completa la Zona 0 y la Zona 1 sin preguntar nada. Se prueba con alguien de verdad antes de entregar.
 - Cada herramienta nueva tiene su guía la primera vez.
 - Ningún texto de guía pasa de 70 caracteres ni de una línea a 1080p.
+
+---
+
+## 13. Rediseño (27 de noviembre): una sola mecánica
+
+**Por qué:** el feedback fue que el juego no se entiende, que los puzzles no tienen relación entre sí y que no enseña a través de una mecánica. Es cierto: había 12 tipos de puzzle (contar, repartir, divisor, lupa, compás, rueda, clasificar, jerarquía, serpiente…) y cada zona se sentía como un juego distinto.
+
+**Referencia del profe:** un juego para aprender a sumar donde uno toma objetos, los deja sobre una balanza, la balanza reacciona al peso y un contador suma. Lo que se toma de ahí: **un solo gesto, el mundo reacciona al instante y el número aparece solo como resultado.**
+
+**La regla nueva:** en todo el juego hay una sola acción, **soltar boletos sobre la vía**. Cada zona agrega un solo tipo de boleto, y lo que el jugador tiene en la mano es la lección. Imagen de referencia: `docs/una_mecanica.png`.
+
+### 13.1 La mecánica
+- **Soltar:** se arrastra un boleto de la mano a la vía (tocarlo también sirve). El tren salta **al instante**, como la balanza cuando cae el objeto. No hay botón Partir.
+- **Sacar:** se arrastra (o toca) un boleto de la fila "En la vía" de vuelta a la mano y el tren deshace ese salto. Sacar es restar.
+- **Contador en vivo:** bajo la fila "En la vía" se escribe la cuenta mientras se juega: `0 + ¼ + ¼` → `0 + ¼ + ¼ + ¼ = ¾`. Si hay saltos iguales seguidos, se agrupan: `3 × ¼`.
+- **Boletos repetibles:** algunos boletos se pueden soltar varias veces. Muestran cuántas copias quedan (`×9`).
+- **Pasarse no es fallar:** el tren queda donde cayó y la vía dice "Te pasaste por ¼". Se saca un boleto y listo.
+- **Llegar exacto:** la estación se ilumina, baja el pasajero y aparece la frase que nombra lo aprendido. Botón Seguir.
+- **Boleto nuevo:** cada zona parte con una tarjeta grande con el boleto nuevo y una línea de lo que hace. Arriba de la pantalla queda la **colección de boletos** que el jugador ya tiene. Eso es lo que une las zonas.
+- **Sin vía:** el cierre de cada zona se mantiene (la vía tapada, se elige el resultado y después el tren comprueba). En el modo curso, aquí votan las cuadrillas.
+- **Puntaje en modo curso:** la cuadrilla de turno maneja el tren. Llegar da 2 puntos (1 si usó pista). En el Sin vía votan todas las cuadrillas y cada una que acierta suma 1.
+- **Sale del juego:** Partir, Apuesta del andén en los puzzles de boletos, "¿Quién predijo bien?", la palanca Restar y los tipos Contar, Repartir, Divisor, Lupa, ContarSaltos, Compás, Rueda, Clasificar, Jerarquía y Serpiente. El código puede quedar, pero no se usa.
+
+### 13.2 Contenido (cálculos verificados: cada puzzle tiene una sola solución)
+"rep ≤ n" = boleto repetible con n copias. "máx k" = máximo de boletos distintos en la vía.
+
+**Zona 0 · Estación Cero** (se mantienen 0.1 y 0.2 con la guía, adaptadas a soltar en vez de Partir).
+
+**Zona 1 · Naturales** · Boleto nuevo: `+1` · "Avanza una estación."
+| Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
+|---|---|---|---|---|---|
+| 1.1 | 0 → 4 | `+1` rep ≤ 9 | "Me bajo en la cuarta estación." | 1 + 1 + 1 + 1 = 4 | "Contar es avanzar de a uno. El 4 es un número natural." |
+| 1.2 | 0 → 7 | `+2`, `+5`, `+4` · máx 2 | "Me bajo en la séptima, porfa." | 2 + 5 = 7 | "Sumar es juntar saltos." |
+| 1.3 | 0 → 12 | `+4` rep ≤ 9 | "Quiero ir a la 12." | 4 + 4 + 4 = 3 × 4 = 12 | "Repetir el mismo salto es multiplicar." |
+| 1.4 | 0 → 12 | `+3` rep ≤ 9 | "Voy a la 12, pero solo hay saltos de 3." | 4 × 3 = 12, entonces 12 : 3 = 4 | "Dividir es contar cuántos saltos caben." |
+| 1.5 | Sin vía | `3 × 5 = ?` · 8 · **15** · 35 · 2 | | | |
+
+**Zona 2 · Enteros** · Boleto nuevo: `−1` · "Retrocede una estación."
+| Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
+|---|---|---|---|---|---|
+| 2.1 | 2 → −3 | `−1` rep ≤ 9 · la primera vez que el tren llega al 0 rebota en el muro; se toca el muro y se abre el túnel | "Voy al −3: dejé el auto en el estacionamiento del mall." | 2 − 5 = −3 | "−3 está 3 estaciones antes del cero: es un número negativo." |
+| 2.2 | 3 → −5 | `−8`, `+8`, `−3` · máx 1 | "En Punta Arenas había 3 °C y en la noche bajó 8 grados." | 3 − 8 = −5 | "Los negativos miden lo que está bajo cero." |
+| 2.3 | −3 → 4 | `+3`, `+4`, `−2`, `+6` · máx 2 | "Debo 3 lucas. Me pagan 3 y después 4." | −3 + 3 + 4 = 4 | "−3 y +3 se anulan: juntos dan cero." |
+| 2.4 | parte con `+5` y `−3` ya en la vía (posición 2) → 5 | (nada en la mano) · hay que **sacar** el `−3` | "Tenía 5 lucas y una deuda de 3. Me perdonaron la deuda." | 2 − (−3) = 5 | "Sacar algo negativo es como sumar." |
+| 2.5 | 0 → −6 | `3 saltos de (−2)`, `2 saltos de (−2)`, `+6` · máx 1 | "Bajo 3 veces 2 pisos en el ascensor." | 3 × (−2) = −6 | "Repetir un salto hacia atrás también es multiplicar." |
+| 2.6 | Sin vía | `−4 − 3 = ?` · **−7** · −1 · 1 · 7 | | | |
+
+**Zona 3 · Fracciones** · Boleto nuevo: `+¼` · "Avanza un cuarto de tramo." (la vía muestra los cuartos)
+| Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
+|---|---|---|---|---|---|
+| 3.1 | 0 → ¾ | `+¼` rep ≤ 9 | "Me bajo en ¾ del tramo." | ¼ + ¼ + ¼ = 3 × ¼ = ¾ | "¾ son 3 saltos de ¼: tramo cortado en 4, avanzas 3." |
+| 3.2 | 0 → ½ | `+¼` rep ≤ 9 | "Me bajo a la mitad del tramo." | ¼ + ¼ = 2/4 = ½ | "2/4 y ½ son el mismo lugar: fracciones equivalentes." |
+| 3.3 | ¼ → ¾ | `+½`, `+⅓`, `+¾` · máx 1 | "Ya hice ¼ del camino. Me bajo en ¾." | ¼ + ½ = ¼ + 2/4 = ¾ | "Para sumar fracciones, los saltos se miden con la misma regla." |
+| 3.4 | 0 → 2 | `+¼` rep ≤ 12 | "Cada paradero está a ¼ de tramo. ¿Cuántos hay hasta el 2?" | 8 × ¼ = 2, entonces 2 : ¼ = 8 | "Dividir por ¼ es contar cuántos saltos de ¼ caben." |
+| 3.5 | Sin vía | `3 × ¼ = ?` · 3/12 · **¾** · 4/3 · 1/12 | | | |
+
+**Zona 4 · Decimales** · Boletos nuevos: `+0,1` "Avanza una décima de tramo" y `+0,01` "Una centésima" (la vía muestra décimas; en 4.2 y 4.3, también centésimas)
+| Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
+|---|---|---|---|---|---|
+| 4.1 | 0 → 0,3 | `+0,1` rep ≤ 9 | "Me bajo en 0,3." | 3 × 0,1 = 0,3 | "0,1 es una de las 10 partes del tramo: lo mismo que 1/10." |
+| 4.2 | 0 → 0,35 | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Me bajo en 0,35. Ni un poquito antes." | 3 × 0,1 + 5 × 0,01 = 0,35 | "Cada cifra después de la coma es un tamaño de salto." |
+| 4.3 | 0 → letrero "¼" | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Compré ¼ de kilo de pan. ¿Cuánto marca la pesa?" | 2 × 0,1 + 5 × 0,01 = 0,25 = ¼ | "¼ y 0,25 son el mismo lugar con dos nombres." |
+| 4.4 | 1,5 → 2,25 | `+0,75`, `−0,2`, `+2,1` · máx 1 | "Llevo 1,5 km caminando y me faltan 0,75." | 1,5 + 0,75 = 2,25 | "Se suman las cifras del mismo tamaño de salto." |
+| 4.5 | Sin vía | `0,5 + 0,25 = ?` · 0,30 · **0,75** · 0,525 · 7,5 | | | |
+
+**Zona 5 · Hora punta (operaciones combinadas)** · Boleto nuevo: el **expreso** `3 saltos de 4` · "Un solo boleto que repite el salto."
+| Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
+|---|---|---|---|---|---|
+| 5.1 | 0 → 14 | `+2`, `3 saltos de 4`, `+3` · máx 2 | "Hora punta: llévame a la 14." | 2 + 3 × 4 = 14 | "3 × 4 es un solo boleto: se calcula entero antes de sumar." |
+| 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
+| 5.3 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
+| 5.4 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
+
+`4 viajes de (2 + 3)` es un tipo de boleto nuevo ("viaje"): el tren hace `+2` y `+3` cuatro veces seguidas. Vale (2 + 3) × 4.
+
+**Cierre · Estación sin nombre (reales, 30 s, sin puntaje):** aparece una estación entre 1 y 2. El tren prueba solo con boletos de ½, ¼, 0,1 y 0,01 y nunca llega exacto: el contador muestra 1,4 → 1,41 → 1,414 → 1,4142… Central: "Hay puntos de la vía que ningún boleto alcanza, como √2 = 1,41421… Son los irracionales. Con ellos la recta queda completa: los números reales." Después viene el control de salida y el final.
+
+### 13.3 Guías (reemplazan las de la sección 12 para Boletos)
+| Cuándo | Objetivo | Texto |
+|---|---|---|
+| 0.1 | el destino | "La pasajera va a la estación 2: la del anillo rojo." |
+| 0.1 | el `+2` (gesto arrastrar hasta la vía) | "Arrastra el boleto hasta la vía. El tren salta." |
+| 0.1 | el contador | "Mira: 0 + 2 = 2. Así se escribe lo que hiciste." |
+| 0.2, si se pasa | el último boleto de la vía | "Te pasaste. Saca un boleto y el tren vuelve." |
+| 1.1 | el `+1` | "Este boleto se puede usar varias veces. Suéltalo hasta llegar." |
+| 1.3, al llegar | el contador | "Tres saltos iguales se escriben 3 × 4." |
+| 2.4 | el `−3` en la vía | "Saca el −3 de la vía y mira qué pasa." |
+| 5.2 | el boleto `4 viajes de (2 + 3)` | "Este boleto repite completo el viaje de adentro." |
+| Primer Sin vía | la cuenta | "Aquí la vía está tapada. Resuelve con números y después el tren comprueba." |

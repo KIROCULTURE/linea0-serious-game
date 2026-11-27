@@ -2,8 +2,54 @@
 
 Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenido; este archivo manda en lo técnico y en cómo trabajar.
 
+## Fase 3 (27 de noviembre): una sola mecánica
+**Lee esta sección primero, después la sección 13 del GDD y mira `docs/una_mecanica.png`.** Las fases 1 y 2 ya se entregaron (último release bueno: build-F4_Revision-0913). Las reglas 1 a 8 siguen valiendo. Se presenta mañana: trabaja de corrido sin preguntar.
+
+**Por qué:** el feedback fue que el juego no se entiende y que los puzzles no tienen relación entre sí. Desde ahora todo el juego es **una sola acción: soltar boletos sobre la vía**. El tren salta al instante, sacar un boleto deshace el salto y la cuenta se escribe sola. Cada zona agrega un boleto nuevo.
+
+**Excepción a la regla 5:** el contenido nuevo es el de GDD 13.2 (ya verificado: cada puzzle tiene una sola solución). Cópialo tal cual a `niveles.json`. Lo demás del JSON viejo sale del flujo.
+
+**Datos (cambios mínimos, compatibles con lo que hay)**
+- `Boleto.copias` (int, por defecto 1): cuántas veces se puede soltar ("rep ≤ n" del GDD).
+- `Boleto.operacion = "viaje"` con `pasos` (string[]) y `repeticiones`: `4 viajes de (2 + 3)` hace `+2, +3` cuatro veces.
+- Etiquetas: expreso → `3 saltos de 4`, con paréntesis si el valor es negativo (`4 saltos de (−½)`); viaje → `4 viajes de (2 + 3)`.
+- `Puzzle.casillas` = máximo de boletos **distintos** en la vía ("máx k"). Sin "máx", usa el número de boletos distintos de la mano.
+- `Puzzle.rutaInicial` (Boleto[]): boletos que ya están en la vía al empezar (2.4).
+- `Puzzle.solucion`: índices de la mano, se pueden repetir (`[0,0,0]` = tres copias del boleto 0). En 2.4 indexa mano + rutaInicial, en ese orden.
+- `Zona.boletoNuevo` y `Zona.boletoNuevoTexto` para la tarjeta de inicio de zona y la colección.
+- Zonas: 0 a 5 según GDD 13.2. Todos los puzzles son esenciales; la regla 6.14 queda sin efecto.
+
+**Mecánica (en `PuzzleBoletos`, sin clases nuevas salvo que sea necesario)**
+- Soltar: arrastrar un boleto de la mano a la vía con `IBeginDragHandler`/`IDragHandler`/`IEndDragHandler` de uGUI, o tocarlo. El tren salta en el acto con el arco que ya existe.
+- Sacar: arrastrar o tocar un boleto de "En la vía" lo devuelve a la mano y el tren retrocede ese salto.
+- "En la vía" agrupa por boleto, en el orden en que se usaron: `+¼ ×3`.
+- Contador en vivo bajo la fila: `0 + 3 × ¼ = ¾`. Usa `Racional`, coma decimal y `−` real.
+- Si la posición no es la meta: "Te faltan ¼" o "Te pasaste por ¼", según el sentido de inicio → meta. No es falla y no hay reinicio.
+- Llegar exacto: estación iluminada, baja el pasajero, frase "Nombra" y botón Seguir.
+- Se quitan del flujo Partir, la Apuesta del andén, "¿Quién predijo bien?" y la palanca Restar.
+- El rebote de 2.1 (muro y túnel, `Choque()`) se mantiene.
+- Si el tren sale del rango visible, la vía se alarga y la cámara lo sigue. Nunca un error.
+- Tarjeta "Boleto nuevo" al inicio de cada zona (boleto grande y una línea). Arriba queda la colección de boletos ganados.
+- Sin vía se mantiene igual.
+- Puntaje en modo Curso: la cuadrilla de turno maneja. Llegar da 2 puntos (1 si usó pista). En el Sin vía votan todas y cada una que acierta suma 1. El modo Solo no muestra puntaje.
+
+**Hitos fase 3** (cada uno: compila, tests, commit, tag `hito-Rx`, `AVANCE.md`, `git pull` y lectura de `MENSAJES_CHAT.md`):
+- **R1 · Mecánica nueva:** todo lo de arriba funcionando con 0.1, 1.1, 2.4, 3.1 y 5.2 cargados. Sin build.
+- **R2 · Contenido completo:** `niveles.json` con todo GDD 13.2; el menú lista las zonas 0 a 5. `NivelesTests` actualizado: fuerza bruta con copias y límite de distintos, y la solución tiene que ser única como multiconjunto. `guias.json` según GDD 13.3. Ajusta los textos de "?", "Para el profe" y ComoJugar a la mecánica nueva (una línea cada uno). `-auto` y `-auto -fallar` (se pasa y saca) resuelven todo. Modo demo: Zona 2 nueva. Build `R2_UnaMecanica` + zip + release + copia al Escritorio. **Es la build para presentar.**
+- **R3 · Si queda uso:** cierre de los reales (GDD 13.2, 30 s), pulido de lo que se vea mal, una sola corrida `-auto -capturas` a 1920×1080 (máximo 15 capturas a `docs/capturas/fase3/`). Build `R3_Final`.
+
+Prioridad: R1 y R2 sí o sí. R3 solo si sobra.
+
+**Ahorro de uso (importante: el grupo necesita uso para otras entregas)**
+- Trabaja con Sonnet. No abras subagentes.
+- Lee con `grep` y por rangos; no leas archivos enteros que no vas a tocar.
+- Builds solo en R2 y R3. Tests al cerrar cada hito, no después de cada cambio.
+- Nada de refactors, limpiezas ni mejoras fuera de esta lista. El código viejo de los otros tipos de puzzle se queda donde está.
+- Mensajes cortos en `AVANCE.md`. Si la sesión se alarga, usa `/compact`.
+- Si te acercas al límite de uso: cierra lo que tengas con `main` funcionando, haz la build R2 con lo que haya y detente.
+
 ## Fase 2 (13 de noviembre): que el juego se entienda solo
-**Lee esta sección primero.** La fase 1 ("presentar mañana", trabajo nocturno, hitos M0–M5) ya se entregó: release build-0801. Las reglas 1 a 8 de abajo siguen valiendo.
+Ya entregada (release build-F4_Revision-0913). La fase 1 ("presentar mañana", trabajo nocturno, hitos M0–M5) ya se entregó: release build-0801. Las reglas 1 a 8 de abajo siguen valiendo.
 
 **Objetivo:** GDD sección 12. Un profe o un alumno con solo el `.exe` entiende en menos de 5 minutos de qué se trata y cómo se resuelve cada desafío, sin que nadie le explique. Referencia visual del paso guiado: `docs/mockup_guia.png`.
 
