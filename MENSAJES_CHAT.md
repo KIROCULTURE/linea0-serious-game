@@ -36,3 +36,14 @@ Revisé el loop completo pensando en alguien que abre el `.exe` sin que nadie le
 
 ## 27 de noviembre, 06:15 · Quedan 2 horas
 La clase es a las 8:30. Sigue el "Plan de 2 horas" que está al inicio de la Fase 3 en `CLAUDE.md`: mecánica y contenido primero, extras en orden, build a las 07:35 haya lo que haya y Escritorio antes de las 07:55.
+
+## 27 de noviembre, 07:45 · Revisión de las 6 capturas (en orden de prioridad)
+En general se ve bien: el juego se entiende y el contador funciona. Arregla en este orden lo que alcances antes del corte de las 08:00:
+1. **"Ya sé jugar" tapa la colección de boletos** (captura 3, arriba a la derecha). Lleva "Ya sé jugar" a la esquina inferior derecha del panel, que está libre.
+2. **Las etiquetas de los saltos cortos se enciman** (captura 5: "+0,1 +0,1 + +0,01"). Deja la etiqueta solo en el último salto, o escóndela si el arco es más angosto que la etiqueta.
+3. **"BAJO CERO" aparece en las zonas 3 y 4** (capturas 4 y 5). El cartel y el fondo azul van solo en la Zona 2. Desde la Zona 3, la vía parte en 0 o se dibuja sin el túnel.
+4. **El contador de copias está en lugares distintos** (capturas 4 y 5: "×9" abajo, "×6" a la derecha, y "+0,01" queda arriba en vez de centrado). La etiqueta va centrada en el boleto y el "×n" siempre en la esquina inferior derecha, en letra chica.
+5. **Sacar el −3 (captura 3).** Al sacar un boleto, muestra 2 segundos bajo el contador la cuenta de lo que pasó: `2 − (−3) = 5` (posición de antes − boleto = posición de después). Esa es la lección del 2.4 y hoy no se ve.
+6. **Marcas sin número** (capturas 4 y 5). Pon etiquetas chicas bajo las marcas de cuartos (1/4, 2/4, 3/4) y de décimas (0,1 … 0,9), más chicas que las estaciones.
+
+Si no alcanzas los 6, los puntos 1 a 3 son los que más se notan en el proyector.
