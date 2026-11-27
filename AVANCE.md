@@ -1,6 +1,10 @@
 # AVANCE — Línea 0
 
-## Ronda 3 · Linea0_R_UnaMecanica_0816.zip (la actual)
+## Ronda 4 · Linea0_R_UnaMecanica_0922.zip (la actual)
+- Textos de pantalla nuevos en `niveles.json` y `guias.json`; el 2.2 ya no muestra °C. Sin cambios de código.
+- Probado: 56 tests (incluido el de 12 palabras, ningún texto se acortó) y `-auto` con los 28 puzzles, sin excepciones. Sin capturas ni prueba con mouse. Respaldo: la de las 08:16.
+
+## Ronda 3 · Linea0_R_UnaMecanica_0816.zip
 - Menú de pausa en todas las pantallas de juego (botón o Esc): Seguir, Reiniciar este viaje y Menú principal.
 - Probado: 56 tests y `-auto`, `-auto -pausa` y `-auto -fallar -solo` sin excepciones. Esc y el mouse no se probaron a mano. Respaldo: la de las 07:56.
 
@@ -204,7 +208,7 @@ Cada build está en `Builds/<hito>/` y comprimida en `Builds/<hito>.zip`. Las pr
 - `MENSAJES_CHAT.md`: no apareció en ningún `git pull` (M2, M3, M4 y M5), así que no hubo instrucciones del diseñador que aplicar.
 
 ## 5. Para presentar mañana
-- Qué copiar al pendrive: `Escritorio\Linea0_R_UnaMecanica_0816.zip` (respaldo: `Linea0_R_UnaMecanica_0756.zip`). Descomprimir completo y abrir `Juego/Linea0.exe`. Si Windows avisa, Más información → Ejecutar de todas formas.
+- Qué copiar al pendrive: `Escritorio\Linea0_R_UnaMecanica_0922.zip` (respaldo: `Linea0_R_UnaMecanica_0816.zip`). Descomprimir completo y abrir `Juego/Linea0.exe`. Si Windows avisa, Más información → Ejecutar de todas formas.
 - **No abrirlo antes en el PC del proyector:** solo el primer arranque parte en 0.1. Si ya se abrió: Opciones → *Volver a mostrar las guías*, cerrar y abrir.
 - **Antes de la clase:** jugar con mouse las zonas 0 a 3 en otro PC.
 - **Guion de 5 minutos:**
