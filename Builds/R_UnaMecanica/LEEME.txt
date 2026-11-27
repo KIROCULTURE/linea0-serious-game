@@ -1,0 +1,7 @@
+Línea 0 · build R_UnaMecanica
+Abrir Juego\Linea0.exe (no se instala ni necesita internet).
+La primera vez parte directo en 0.1; después de 0.2 se elige Con el curso o Solo.
+Desde la segunda vez abre en el menú.
+Se juega soltando boletos en la vía (arrastrar o tocar). Sacar un boleto deshace el salto.
+Zonas 0 a 5 y la Estación sin nombre. Saltar (arriba) pasa un puzzle; Pista hace brillar el boleto.
+Alt+Enter: pantalla completa o ventana. Dura unos 25 minutos; Modo demo: Zona 2.

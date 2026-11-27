@@ -1,6 +1,13 @@
 # AVANCE — Línea 0
 
-## Último release bueno: build-F4_Revision-0913
+## Fase 3 · R_UnaMecanica (27 de noviembre)
+- Entró: soltar y sacar boletos, contador, zonas 0 a 5, guías, primera vez directo en 0.1, tarjeta y colección, viaje (5.2), choque en 3.1, 4.1 y 4.2, pista visual, llegada limpia y √2 con el Compás.
+- Probado: 55 tests en verde; `-auto`, `-auto -fallar -solo` y `-auto -demo` terminan sin excepciones.
+- Sin probar: no se revisó la pantalla a ojo ni con mouse real (sin capturas).
+- No entró: Estación sin nombre jugable, test de 12 palabras, pistas 1 y 3 (flecha y mano), votación nueva del Sin vía.
+- Release en GitHub pendiente: `gh` no tiene sesión en este PC. La build está en el Escritorio (`Linea0_R_UnaMecanica_0648.zip`).
+
+## Release anterior: build-F4_Revision-0913
 
 `Escritorio\Linea0_F4_Revision_0913.zip`, también en GitHub como release [build-F4_Revision-0913](https://github.com/KIROCULTURE/linea0-serious-game/releases/tag/build-F4_Revision-0913). Trae `Juego/` (la build completa), `COMO_ABRIR.txt`, `PARA_PRESENTAR.md`, el GDD y el mockup. Se descomprime y se abre `Juego/Linea0.exe`.
 
