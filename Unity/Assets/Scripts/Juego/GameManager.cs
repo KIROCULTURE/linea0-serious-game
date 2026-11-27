@@ -424,6 +424,7 @@ namespace Linea0.Juego
             estado = Estado.Puzzle;
             P.LimpiarPuzzle();
             Marcador.Refrescar(P, S);
+            Debug.Log("Puzzle " + p.id);
             var pz = Crear(p);
             pz.G = this; pz.P = p; pz.R = S.Registro(p.id, p.zona);
             actual = pz;
