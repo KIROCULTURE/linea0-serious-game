@@ -207,6 +207,7 @@ Cada build está en `Builds/<hito>/` y comprimida en `Builds/<hito>.zip`. Las pr
   1. *(1 min)* 0.1: arrastrar el +2 a la vía. El tren salta y la cuenta se escribe sola.
   2. *(1 min)* 0.2: pasarse con +3 y +4, sacar un boleto y llegar con +2 y +3.
   3. *(2 min)* Menú → *Modo demo* (Zona 2): 2.1 el muro del cero y el túnel; 2.4 sacar el −3; 2.6 vía tapada.
+     - **Ojo:** el botón *Menú* solo existe en 0.1 y 0.2. Tócalo en 0.2 **antes** de *Seguir*. Si ya pasaste, cierra con Alt+F4 y vuelve a abrir.
   4. *(1 min)* Menú → *Elegir zona* → 3: soltar +1, pasarse y recibir el boleto nuevo +1/4.
 - En el primer arranque el botón *Menú* está arriba a la izquierda; desde la segunda vez el juego abre en el menú.
 - Hipótesis del prototipo (GDD 9.2): H1 se mide ahora con las llegadas limpias por zona; H2 con la votación en la vía tapada; H3 con control de entrada contra salida; H4 con el tiempo del reporte.
