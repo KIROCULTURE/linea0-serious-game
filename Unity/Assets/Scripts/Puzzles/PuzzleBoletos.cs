@@ -20,6 +20,7 @@ namespace Linea0.Puzzles
         Boleto[] todos;                               // mano + ruta inicial
         readonly List<int> ruta = new List<int>();    // índices de 'todos', en el orden en que se soltaron
         readonly List<UI.Boton> mano = new List<UI.Boton>();
+        readonly List<Text> copias = new List<Text>();
         readonly Dictionary<int, UI.Boton> fichas = new Dictionary<int, UI.Boton>();
         RectTransform filaVia, filaMano;
         Text contador, mensaje;
@@ -191,7 +192,7 @@ namespace Linea0.Puzzles
 
         Via.Arco Arco(Racional a, Racional b, string et, Color c, bool conTexto)
         {
-            bool cabe = Mathf.Abs(V.X(b.ToDouble()) - V.X(a.ToDouble())) >= 80;
+            bool cabe = Mathf.Abs(V.X(b.ToDouble()) - V.X(a.ToDouble())) >= Mathf.Max(96, et.Length * 24 + 40);
             return V.CrearArco(a.ToDouble(), b.ToDouble(), cabe || conTexto ? et : "", c, 130);
         }
 
@@ -231,7 +232,11 @@ namespace Linea0.Puzzles
                     var arco = V.CrearArco(s.a.ToDouble(), 0, s.et, ColorBoleto(boleto, Dec), 130);
                     yield return T.Mover(Racional.Cero, -1, arco.Progreso);
                     yield return T.Choque();
-                    if (P.guion == "choque" && !G.tunelAbierto) yield return AbrirTunel();
+                    if (P.guion == "choque" && !G.tunelAbierto)
+                    {
+                        yield return T.Mover(Racional.Parse("1"));
+                        yield return AbrirTunel();
+                    }
                     DibujarArcos(ruta.Count);
                     yield return T.Mover(antes);
                     ocupado = false;
@@ -251,6 +256,7 @@ namespace Linea0.Puzzles
             }
             DibujarArcos(ruta.Count);
             ocupado = false;
+            G.Captura(P.id + (Pasado() ? "_pasado" : "_via" + ruta.Count));
 
             if (P.id == "0.2" && !avisoPaso && Pasado())
             {
@@ -331,13 +337,14 @@ namespace Linea0.Puzzles
             yield return Ease.Pausa(0.5f);
             todos = P.Todos;
             foreach (var f in filas) Object.Destroy(f.gameObject);
-            mano.Clear(); fichas.Clear();
+            mano.Clear(); copias.Clear(); fichas.Clear();
             var nuevo = P.mano[P.mano.Length - 1];
             yield return G.BoletoNuevo(nuevo.Etiqueta(), ColorBoleto(nuevo, Dec));
             ArmarPanel();
             Refrescar();
             Pedido();
             ocupado = false;
+            G.Captura(P.id + "_choque");
         }
 
         // ------------------------------------------------------------------ pistas
@@ -405,8 +412,15 @@ namespace Linea0.Puzzles
                 int k = i;
                 var b = todos[i];
                 var bt = Boleto(filaMano, b.Etiqueta(), ColorBoleto(b, Dec), () => Pedir(k));
-                float w = Mathf.Clamp(b.Etiqueta().Length * 26 + 130, 220, 460);
-                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x + w / 2, 0), new Vector2(w, 100));
+                bool varias = i < Base && b.Copias > 1;
+                float margen = varias ? 140 : 80;
+                float w = Mathf.Clamp(UnaLinea(bt.texto) + margen, 220, 430);
+                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(w, 100));
+                Ajustar(bt.texto, w - margen);
+                var n = UI.Texto(bt.rt, "", 32, Paleta.TextoSobre(ColorBoleto(b, Dec)), TextAnchor.MiddleRight);
+                UI.Ubicar(n.rectTransform, new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(70, 50));
+                UI.Llenar(bt.texto.rectTransform, 40, varias ? 84 : 16, 4, 4);
+                copias.Add(n);
                 x += w + 24;
                 mano.Add(bt);
                 var a = bt.rt.gameObject.AddComponent<Arrastre>();
@@ -433,6 +447,20 @@ namespace Linea0.Puzzles
             }
             UI.Llenar(bt.texto.rectTransform, 40, 12, 4, 4);
             return bt;
+        }
+
+        static float UnaLinea(Text t)
+        {
+            t.resizeTextForBestFit = false;
+            t.horizontalOverflow = HorizontalWrapMode.Overflow;
+            return t.preferredWidth;
+        }
+
+        /// <summary>El texto del boleto nunca parte línea: si no cabe, se achica.</summary>
+        static void Ajustar(Text t, float ancho)
+        {
+            float pref = UnaLinea(t);
+            if (pref > ancho) t.fontSize = Mathf.Max(24, (int)(t.fontSize * ancho / pref));
         }
 
         void Pedir(int i)
@@ -503,8 +531,7 @@ namespace Linea0.Puzzles
                 int quedan = Disponibles(i);
                 mano[i].rt.gameObject.SetActive(i < Base || quedan > 0);
                 mano[i].rt.localScale = Vector3.one;
-                mano[i].texto.supportRichText = true;
-                mano[i].texto.text = b.Etiqueta() + (i < Base && b.Copias > 1 ? "   <size=30>×" + quedan + "</size>" : "");
+                copias[i].text = i < Base && b.Copias > 1 ? "×" + quedan : "";
                 UI.Atenuar(mano[i], ColorBoleto(b, Dec), quedan <= 0);
             }
             UI.Limpiar(filaVia);
@@ -516,8 +543,9 @@ namespace Linea0.Puzzles
                 var b = todos[i];
                 string t = b.Etiqueta() + (g.Count() > 1 ? "  ×" + g.Count() : "");
                 var bt = Boleto(filaVia, t, ColorBoleto(b, Dec), () => PedirSacar(i));
-                float w = Mathf.Clamp(t.Length * 24 + 120, 190, 440);
-                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x + w / 2, 0), new Vector2(w, 84));
+                float w = Mathf.Clamp(UnaLinea(bt.texto) + 90, 190, 480);
+                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(w, 84));
+                Ajustar(bt.texto, w - 70);
                 x += w + 18;
                 fichas[i] = bt;
                 var a = bt.rt.gameObject.AddComponent<Arrastre>();

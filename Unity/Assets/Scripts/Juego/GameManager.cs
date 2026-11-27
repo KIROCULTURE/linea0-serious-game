@@ -140,7 +140,7 @@ namespace Linea0.Juego
             BotonCamino(raiz, "Con el curso", "Profe con proyector · 4 grupos", Paleta.Enteros, new Vector2(-340, -40), () => elegido = "curso");
             BotonCamino(raiz, "Solo", "A tu ritmo", Paleta.Racionales, new Vector2(340, -40), () => elegido = "solo");
             Captura("como_van_a_jugar");
-            if (auto) elegido = soloElegido ? "solo" : "curso";
+            if (auto) { yield return Ease.Pausa(0.6f); elegido = soloElegido ? "solo" : "curso"; }
             while (elegido == null) yield return null;
             Destroy(raiz.gameObject);
             soloElegido = elegido == "solo";
@@ -453,7 +453,7 @@ namespace Linea0.Juego
             var e = UI.CrearBoton(raiz, "Empezar", 56, Paleta.Texto, () => listo = true);
             UI.Ubicar(e.rt, new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(460, 120));
             Captura("cuadrillas");
-            if (auto) listo = true;
+            if (auto) { yield return Ease.Pausa(0.6f); listo = true; }
             while (!listo) yield return null;
             Destroy(raiz.gameObject);
         }
@@ -491,8 +491,8 @@ namespace Linea0.Juego
             {
                 c.text = "";
                 var bn = UI.Caja(caja, "Boleto", col);
-                UI.Ubicar(bn.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 15), new Vector2(700, 110));
-                var tb = UI.Texto(bn.transform, "Nuevo: " + UI.M(zona.boletoNuevo), 72, Paleta.TextoSobre(col));
+                UI.Ubicar(bn.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 15), new Vector2(900, 110));
+                var tb = UI.Texto(bn.transform, "Nuevo: " + UI.M(zona.boletoNuevo), zona.boletoNuevo.Length > 8 ? 58 : 72, Paleta.TextoSobre(col));
                 UI.Llenar(tb.rectTransform, 20, 20, 8, 8);
             }
             var s = new Senal();

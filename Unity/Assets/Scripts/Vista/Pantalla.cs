@@ -55,7 +55,7 @@ namespace Linea0.Vista
             UI.Llenar(p.zonaTexto.rectTransform, 22, 22, 4, 4);
 
             p.marcadorRT = UI.Nodo(p.barra, "Marcador");
-            UI.Ubicar(p.marcadorRT, new Vector2(0.5f, 0.5f), new Vector2(40, 4), new Vector2(680, 80));
+            UI.Ubicar(p.marcadorRT, new Vector2(0.5f, 0.5f), new Vector2(40, 0), new Vector2(680, 80));
 
             p.reloj = UI.Texto(p.barra, "7:00", 52, Paleta.Texto);
             UI.Ubicar(p.reloj.rectTransform, new Vector2(1, 0.5f), new Vector2(-405, 0), new Vector2(170, 70));
