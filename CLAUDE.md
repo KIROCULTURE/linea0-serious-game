@@ -31,12 +31,12 @@ Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenid
 - Si el tren sale del rango visible, la vía se alarga y la cámara lo sigue. Nunca un error.
 - Tarjeta "Boleto nuevo" al inicio de cada zona (boleto grande y una línea). Arriba queda la colección de boletos ganados.
 - Sin vía se mantiene igual.
-- Puntaje en modo Curso: la cuadrilla de turno maneja. Llegar da 2 puntos (1 si usó pista). En el Sin vía votan todas y cada una que acierta suma 1. El modo Solo no muestra puntaje.
+- Puntaje: llegada limpia (GDD 13.4, punto 4).
 
 **Hitos fase 3** (cada uno: compila, tests, commit, tag `hito-Rx`, `AVANCE.md`, `git pull` y lectura de `MENSAJES_CHAT.md`):
 - **R1 · Mecánica nueva:** todo lo de arriba funcionando con 0.1, 1.1, 2.4, 3.1 y 5.2 cargados. Sin build.
-- **R2 · Contenido completo:** `niveles.json` con todo GDD 13.2; el menú lista las zonas 0 a 5. `NivelesTests` actualizado: fuerza bruta con copias y límite de distintos, y la solución tiene que ser única como multiconjunto. `guias.json` según GDD 13.3. Ajusta los textos de "?", "Para el profe" y ComoJugar a la mecánica nueva (una línea cada uno). `-auto` y `-auto -fallar` (se pasa y saca) resuelven todo. Modo demo: Zona 2 nueva. Build `R2_UnaMecanica` + zip + release + copia al Escritorio. **Es la build para presentar.**
-- **R3 · Si queda uso:** cierre de los reales (GDD 13.2, 30 s), pulido de lo que se vea mal, una sola corrida `-auto -capturas` a 1920×1080 (máximo 15 capturas a `docs/capturas/fase3/`). Build `R3_Final`.
+- **R2 · Contenido completo:** `niveles.json` con todo GDD 13.2; el menú lista las zonas 0 a 5. `NivelesTests` actualizado: fuerza bruta con copias y límite de distintos, y la solución tiene que ser única como multiconjunto. `guias.json` según GDD 13.3. Ajusta los textos de "?" y "Para el profe" a la mecánica nueva (una línea cada uno). **Todo GDD 13.4:** el juego abre directo en 0.1, la elección curso/solo va después de 0.2, el choque de 3.1, 4.1 y 4.2 (campo `manoChoque`), pistas visuales, llegada limpia, la Estación sin nombre jugable (meta `√2`; reutiliza el zoom de la Lupa) y el test de 12 palabras. `-auto` y `-auto -fallar` (se pasa y saca) resuelven todo. Modo demo: Zona 2 nueva. Build `R2_UnaMecanica` + zip + release + copia al Escritorio. **Es la build para presentar.**
+- **R3 · Si queda uso:** pulido de lo que se vea mal, una sola corrida `-auto -capturas` a 1920×1080 (máximo 15 capturas a `docs/capturas/fase3/`). Build `R3_Final`.
 
 Prioridad: R1 y R2 sí o sí. R3 solo si sobra.
 

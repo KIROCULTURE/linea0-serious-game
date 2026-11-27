@@ -565,7 +565,7 @@ Una sola pantalla, sin scroll:
 - **Llegar exacto:** la estación se ilumina, baja el pasajero y aparece la frase que nombra lo aprendido. Botón Seguir.
 - **Boleto nuevo:** cada zona parte con una tarjeta grande con el boleto nuevo y una línea de lo que hace. Arriba de la pantalla queda la **colección de boletos** que el jugador ya tiene. Eso es lo que une las zonas.
 - **Sin vía:** el cierre de cada zona se mantiene (la vía tapada, se elige el resultado y después el tren comprueba). En el modo curso, aquí votan las cuadrillas.
-- **Puntaje en modo curso:** la cuadrilla de turno maneja el tren. Llegar da 2 puntos (1 si usó pista). En el Sin vía votan todas las cuadrillas y cada una que acierta suma 1.
+- **Puntaje en modo curso:** ver 13.4 (llegada limpia).
 - **Sale del juego:** Partir, Apuesta del andén en los puzzles de boletos, "¿Quién predijo bien?", la palanca Restar y los tipos Contar, Repartir, Divisor, Lupa, ContarSaltos, Compás, Rueda, Clasificar, Jerarquía y Serpiente. El código puede quedar, pero no se usa.
 
 ### 13.2 Contenido (cálculos verificados: cada puzzle tiene una sola solución)
@@ -634,3 +634,63 @@ Una sola pantalla, sin scroll:
 | 2.4 | el `−3` en la vía | "Saca el −3 de la vía y mira qué pasa." |
 | 5.2 | el boleto `4 viajes de (2 + 3)` | "Este boleto repite completo el viaje de adentro." |
 | Primer Sin vía | la cuenta | "Aquí la vía está tapada. Resuelve con números y después el tren comprueba." |
+
+### 13.4 Evaluación del gameloop y ajustes (27 de noviembre, 02:40)
+La prueba es que alguien abra el `.exe` sin que nadie le explique nada. Con el diseño de 13.1 todavía fallaban siete cosas.
+
+**1. Se tardaba 5 minutos en tocar el tren.** Antes del primer viaje había menú, 4 láminas, 4 clics de cuadrillas y 6 preguntas, y alguien tenía que dirigir la votación.
+- La primera vez que se abre, el juego parte directo en 0.1: la vía, el tren y la mano mostrando el boleto. Arriba a la izquierda hay un botón "Menú" chico (Para el profe, Elegir zona, Demo, Opciones).
+- Al terminar 0.2: "¿Cómo van a jugar?" con dos botones, **Con el curso** y **Solo**.
+- Con el curso: una sola pantalla de cuadrillas con las 4 formas y 3 líneas con íconos ("Formen 4 grupos" · "En cada viaje juega un grupo" · "Al final de cada zona votan todos"). Después viene el control de entrada.
+- Solo: el control de entrada lo responde el jugador.
+- La Zona 0 solo enseña a jugar (0 + 2 y 2 + 3), así que el control de entrada sigue midiendo lo que el curso sabía antes.
+- Desde la segunda vez, el juego abre en el menú.
+- Las 4 láminas de "Cómo jugar" salen del flujo.
+
+**2. El boleto nuevo llegaba con una tarjeta de texto.** Ahora llega con un choque: la zona parte con un pasajero que no se puede llevar con los boletos que ya tienes. Te pasas, la vía se corta más fino y aparece el boleto nuevo. El número nuevo nace de una necesidad, que es la idea del OA 1: cada conjunto se amplía porque el anterior no alcanza.
+| Puzzle | Mano antes del choque | Qué pasa | Mano después (la de 13.2) |
+|---|---|---|---|
+| 3.1 (0 → ¾) | `+1` | cae en 1 y se pasa | el tramo 0–1 se corta en 4; `+¼` rep ≤ 9 |
+| 4.1 (0 → 0,3) | `+¼` rep ≤ 3 | 0,25 falta y 0,5 se pasa | el tramo se corta en 10; `+0,1` rep ≤ 9 |
+| 4.2 (0 → 0,35) | `+0,1` rep ≤ 9 | 0,3 falta y 0,4 se pasa | se corta en 100; llega `+0,01` rep ≤ 9 y se queda el `+0,1` |
+- El choque se dispara la primera vez que el tren se pasa de la meta, o a los 15 s sin llegar. El tren vuelve al inicio y la mano cambia.
+- Antes del choque es imposible llegar (verificado). Después, la mano es la de 13.2 y la solución sigue siendo única.
+- El boleto nuevo entra grande a la mano y una copia vuela a la colección, con 2 palabras: "Nuevo: +¼".
+- La Zona 2 ya tiene su choque: el muro en el 0. Las zonas 1 y 5 parten con la tarjeta (el boleto grande y 2 palabras).
+
+**3. Las pistas eran texto, y el contenido nuevo no traía pistas.** Ahora son visuales, iguales en todo el juego y se sacan de `solucion`:
+- Pista 1: una flecha en la vía desde el tren hasta la meta, con "faltan ¾".
+- Pista 2: brilla el boleto que falta de la solución.
+- Pista 3: la mano fantasma lo arrastra a la vía.
+- En 2.4 la pista 2 hace brillar el `−3` que está en la vía y la pista 3 lo saca.
+- El botón Pista late a los 20 s sin llegar. Los `pistas[3]` de texto ya no se usan.
+
+**4. Se podía ganar probando al azar.** Con salto inmediato y sacar gratis, basta con probar.
+- Ahora cuenta la **llegada limpia**: llegar sin haber sacado ningún boleto. Los de `rutaInicial` no cuentan.
+- Modo curso: una llegada limpia y sin pista da 2 puntos y cualquier otra llegada da 1. Así la cuadrilla discute antes de soltar.
+- Modo solo: la llegada limpia gana una estrella.
+- Pasarse sigue sin ser falla.
+- El Sin vía de cada zona comprueba lo aprendido sin prueba y error: votan todas las cuadrillas y suma 1 cada una que acierta.
+
+**5. Los reales eran una escena para mirar y quedaban fuera si no alcanzaba el tiempo, pero la pregunta 5 del control pregunta por √2.** Ahora la **Estación sin nombre** se juega con la misma mecánica y entra en R2. Reemplaza la escena de 13.2.
+- Inicio 1, meta `√2`, la vía muestra de 1 a 2 en décimas y la mano tiene `+0,1` rep ≤ 9. Llegar exacto es imposible.
+- Se repite el choque de la Zona 4. Cuando el tren se pasa, vuelve a donde estaba antes de pasarse, la vía hace zoom a ese tramo, se corta en 10 y llega el boleto siguiente: `+0,01` y después `+0,001`. El contador va 1,4 → 1,41 → 1,414.
+- A la tercera vez que se pasa, o a los 90 s, aparece "Siempre falta un poco: √2 = 1,41421356… no termina." → Seguir → "Es un número irracional. Con ellos la recta queda completa."
+- La estación queda con el nombre √2 y en la colección aparece ℝ. No da puntos.
+
+**6. Había textos demasiado largos.** Ningún globo pasa de 12 palabras y no hay párrafos. Un test cuenta las palabras de pedidos, frases "Nombra", guías y anuncios.
+
+**7. En el modo curso, tres cuadrillas miran mientras juega una.** Se acepta para el prototipo, por tres razones:
+- Cada viaje dura menos de un minuto.
+- El turno rota en cada puzzle.
+- En el Sin vía de cada zona votan todos.
+La votación es una pantalla con las 4 alternativas grandes (▲ ● ■ ◆) y un ícono de mano levantada. Después el maquinista toca las cuadrillas que eligieron la correcta.
+
+**El gameloop queda así:**
+```
+Abrir ─► 0.1 y 0.2 con guía ─► ¿Con el curso o solo?
+   Con el curso: cuadrillas (1 pantalla) ─► control de entrada
+   Solo: control de entrada
+─► Zonas 1 a 5: [ choque o tarjeta ─► puzzles (soltar, sacar, llegar) ─► Sin vía ]
+─► Estación sin nombre (√2) ─► control de salida ─► Final
+```

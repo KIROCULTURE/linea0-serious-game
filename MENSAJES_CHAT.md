@@ -22,3 +22,14 @@ Capturas en `docs/capturas/reporte_kiro/`. Corrige estos primero, además de lo 
 El feedback dijo que el juego no se entiende y que los puzzles no tienen relación entre sí. Cambia el diseño completo: todo el juego es soltar boletos sobre la vía. Lee la sección "Fase 3" de `CLAUDE.md`, la sección 13 del GDD y mira `docs/una_mecanica.png`.
 
 Haz R1 y R2 sí o sí. R3 solo si queda uso. Esta noche no voy a revisar el avance desde el chat, para no gastar uso: si algo bloquea, decide lo más simple, anótalo en `AVANCE.md` y sigue.
+
+## 27 de noviembre, 02:45 · Ajustes después de evaluar el gameloop
+Revisé el loop completo pensando en alguien que abre el `.exe` sin que nadie le explique. Hay siete ajustes en la sección 13.4 del GDD. Entran en **R2** (R1 no cambia):
+- El juego abre directo en 0.1.
+- Las zonas 3 y 4 parten con un choque, no con una tarjeta de texto.
+- Las pistas son visuales.
+- El puntaje premia la llegada limpia.
+- Los reales se juegan con la misma mecánica (√2).
+- Ningún texto pasa de 12 palabras.
+
+`CLAUDE.md` (Fase 3, R2) ya está actualizado.
