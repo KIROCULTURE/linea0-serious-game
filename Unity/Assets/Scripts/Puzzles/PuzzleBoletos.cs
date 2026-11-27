@@ -557,13 +557,13 @@ namespace Linea0.Puzzles
 
         void Pedir(int i)
         {
-            if (ocupado || accionPoner >= 0 || accionSacar >= 0 || i >= todos.Length || Disponibles(i) <= 0) return;
+            if (G.Pausado || ocupado || accionPoner >= 0 || accionSacar >= 0 || i >= todos.Length || Disponibles(i) <= 0) return;
             accionPoner = i;
         }
 
         void PedirSacar(int i)
         {
-            if (ocupado || accionPoner >= 0 || accionSacar >= 0) return;
+            if (G.Pausado || ocupado || accionPoner >= 0 || accionSacar >= 0) return;
             accionSacar = i;
         }
 

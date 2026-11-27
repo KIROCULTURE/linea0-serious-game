@@ -29,7 +29,7 @@ namespace Linea0.Puzzles
 
         /// <summary>Corrutinas lanzadas desde clics; se detienen si el puzzle se salta.</summary>
         public readonly List<Coroutine> extras = new List<Coroutine>();
-        protected void Lanzar(IEnumerator e) => extras.Add(G.StartCoroutine(e));
+        protected void Lanzar(IEnumerator e) => extras.Add(G.StartCoroutine(Corrutinas.Plano(e)));
 
         /// <summary>Prueba automática con -fallar: el primer intento que cuenta va mal.</summary>
         protected bool AutoFalla => G.auto && G.fallar && intento == 0;

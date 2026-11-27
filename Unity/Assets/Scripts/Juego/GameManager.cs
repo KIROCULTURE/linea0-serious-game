@@ -22,7 +22,7 @@ namespace Linea0.Juego
     }
 
     /// <summary>Máquina de estados del juego: Menú → Cuadrillas → Control de entrada → zonas → Control de salida → Final.</summary>
-    public class GameManager : MonoBehaviour
+    public partial class GameManager : MonoBehaviour
     {
         public Pantalla P;
         public Sesion S = new Sesion();
@@ -70,6 +70,7 @@ namespace Linea0.Juego
             else if (auto && demoArg) StartCoroutine(Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }));
             else if (auto || PlayerPrefs.GetInt(Abierto, 0) == 0) StartCoroutine(PrimeraVez());
             else StartCoroutine(Menu());
+            if (auto && Array.IndexOf(args, "-pausa") >= 0) StartCoroutine(ProbarPausa());
         }
 
         bool eraCompleta = true;
@@ -87,6 +88,7 @@ namespace Linea0.Juego
 
         void Update()
         {
+            TeclaPausa();
             if (Screen.fullScreen != eraCompleta) { eraCompleta = Screen.fullScreen; AjustarVentana(); }
             // la pista parpadea tras 2 fallas
             if (P != null && P.pista != null)
@@ -105,7 +107,6 @@ namespace Linea0.Juego
         // ------------------------------------------------------------------ primera vez
 
         const string Abierto = "linea0_f3_abierto";
-        Canvas menuChico;
 
         /// <summary>La primera vez el juego parte en 0.1; después de 0.2 se elige cómo jugar (GDD 13.4).</summary>
         IEnumerator PrimeraVez()
@@ -114,26 +115,13 @@ namespace Linea0.Juego
             S = new Sesion { conCuadrillas = false };
             Linea0.Sala.Guia.NuevaPartida();
             tunelAbierto = false;
-            menuChico = UI.Lienzo("MenuChico", 20);
-            var m = UI.BotonContorno(menuChico.transform, "Menú", 30, () =>
-            {
-                StopAllCoroutines();
-                QuitarMenuChico();
-                UI.Limpiar(P.overlay);
-                Linea0.Sala.Guia.EnPantalla = false;
-                actual = null; ayudaAbierta = false;
-                P.LimpiarPuzzle();
-                StartCoroutine(Menu());
-            });
-            UI.Ubicar(m.rt, new Vector2(0, 1), new Vector2(14, -22), new Vector2(130, 60), new Vector2(0, 1));
-            P.zonaPill.rectTransform.anchoredPosition = new Vector2(160, 0);
+            EnPartida(true);
             P.MostrarJuego(true);
             var zona = CargadorNiveles.Zona(0);
             P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora);
             Marcador.Refrescar(P, S);
             Coleccion(0, false);
             foreach (var p in PuzzlesDe(0, true)) yield return JugarPuzzle(p);
-            QuitarMenuChico();
 
             var raiz = PantallaCompleta("ComoVanAJugar");
             var t = UI.Texto(raiz, "¿Cómo van a jugar?", 90, Paleta.Texto);
@@ -147,13 +135,6 @@ namespace Linea0.Juego
             Destroy(raiz.gameObject);
             soloElegido = elegido == "solo";
             yield return Partida(Enumerable.Range(1, CargadorNiveles.Datos.zonas.Length - 1).ToList(), true, false);
-        }
-
-        void QuitarMenuChico()
-        {
-            if (menuChico != null) Destroy(menuChico.gameObject);
-            menuChico = null;
-            P.zonaPill.rectTransform.anchoredPosition = new Vector2(28, 0);
         }
 
         // ------------------------------------------------------------------ colección de boletos
@@ -229,6 +210,7 @@ namespace Linea0.Juego
         IEnumerator Menu()
         {
             estado = Estado.Menu;
+            EnPartida(false);
             P.MostrarJuego(false);
             UI.Limpiar(P.overlay);
             var raiz = PantallaCompleta("Menu");
@@ -389,6 +371,7 @@ namespace Linea0.Juego
 
         IEnumerator Partida(List<int> zonas, bool conControles, bool demo, HashSet<int> forzadas = null)
         {
+            EnPartida(true);
             S = new Sesion { conCuadrillas = !soloElegido };
             Linea0.Sala.Guia.NuevaPartida();
             if (forzadas != null) S.refuerzoForzado = forzadas;
@@ -544,6 +527,9 @@ namespace Linea0.Juego
             P.LimpiarPuzzle();
             Marcador.Refrescar(P, S);
             Debug.Log("Puzzle " + p.id);
+            bool tunelAntes = tunelAbierto;
+            var puntosAntes = (int[])S.puntos.Clone();
+            var coleccionAntes = coleccion.ToArray();
             var pz = Crear(p);
             pz.G = this; pz.P = p; pz.R = S.Registro(p.id, p.zona);
             actual = pz;
@@ -553,8 +539,8 @@ namespace Linea0.Juego
             if (p.Tipo == TipoPuzzle.SinNombre) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
             bool fin = false;
             Coroutine c = null;
-            IEnumerator Envolver() { yield return pz.Jugar(); fin = true; }
-            c = StartCoroutine(Envolver());
+            IEnumerator Envolver() { yield return Corrutinas.Plano(pz.Jugar()); fin = true; }
+            c = StartCoroutine(Corrutinas.Plano(Envolver()));
             if (auto && fallar) { Pista(); Pista(); Pista(); }
             if (auto && (p.id == "2.3" || (fallar && p.id == "1.4" && !probadoVer))) StartCoroutine(Ayuda()); // prueba del botón "?"
             float t0 = Time.time;
@@ -567,9 +553,15 @@ namespace Linea0.Juego
             foreach (var e in pz.extras) if (e != null) StopCoroutine(e);
             if (reiniciar)
             {
-                // "Ver cómo se hace": el mismo puzzle vuelve a empezar con su guía
+                // "Ver cómo se hace" y "Reiniciar este viaje": el mismo puzzle vuelve a empezar
                 StopCoroutine(c);
                 reiniciar = false;
+                ayudaAbierta = false;
+                tunelAbierto = tunelAntes;
+                S.puntos = puntosAntes;
+                S.registros.Remove(pz.R);
+                coleccion.Clear(); coleccion.AddRange(coleccionAntes);
+                DibujarColeccion();
                 for (int i = P.overlay.childCount - 1; i >= 0; i--) Destroy(P.overlay.GetChild(i).gameObject);
                 Linea0.Sala.Guia.EnPantalla = false;
                 actual = null;

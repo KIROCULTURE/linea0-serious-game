@@ -14,6 +14,23 @@ namespace Linea0.Juego
         public IEnumerator Esperar() { while (!listo) yield return null; }
     }
 
+    public static class Corrutinas
+    {
+        /// <summary>Corre las corrutinas anidadas dentro de una sola: al detenerla no queda ninguna viva.</summary>
+        public static IEnumerator Plano(IEnumerator raiz)
+        {
+            var pila = new System.Collections.Generic.Stack<IEnumerator>();
+            pila.Push(raiz);
+            while (pila.Count > 0)
+            {
+                var e = pila.Peek();
+                if (!e.MoveNext()) { pila.Pop(); continue; }
+                if (e.Current is IEnumerator hija) pila.Push(hija);
+                else yield return e.Current;
+            }
+        }
+    }
+
     public static class Ease
     {
         public static float SuaveInOut(float t) { t = Mathf.Clamp01(t); return t * t * (3 - 2 * t); }

@@ -50,7 +50,7 @@ namespace Linea0.Vista
             linea.rectTransform.anchorMin = new Vector2(0, 0); linea.rectTransform.anchorMax = new Vector2(1, 0);
 
             p.zonaPill = UI.Caja(p.barra, "Zona", Paleta.Enteros, UI.Pildora);
-            UI.Ubicar(p.zonaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(28, 0), new Vector2(580, 70), new Vector2(0, 0.5f));
+            UI.Ubicar(p.zonaPill.rectTransform, new Vector2(0, 0.5f), new Vector2(160, 0), new Vector2(480, 70), new Vector2(0, 0.5f));
             p.zonaTexto = UI.Texto(p.zonaPill.transform, "ZONA", 34, Color.white);
             UI.Llenar(p.zonaTexto.rectTransform, 22, 22, 4, 4);
 
@@ -111,7 +111,12 @@ namespace Linea0.Vista
         {
             zonaPill.color = color;
             zonaTexto.text = titulo.ToUpperInvariant();
-            zonaTexto.fontSize = zonaTexto.resizeTextMaxSize = titulo.Length > 24 ? 28 : 34;
+            // siempre en una línea: si no cabe junto al botón Menú, se achica
+            zonaTexto.resizeTextForBestFit = false;
+            zonaTexto.horizontalOverflow = HorizontalWrapMode.Overflow;
+            zonaTexto.fontSize = 34;
+            float pref = zonaTexto.preferredWidth;
+            if (pref > 430) zonaTexto.fontSize = (int)(34 * 430 / pref);
             zonaTexto.color = Paleta.TextoSobre(color);
             reloj.text = hora;
         }

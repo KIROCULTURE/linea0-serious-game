@@ -85,7 +85,7 @@ namespace Linea0.Sala
             while (tt < dur)
             {
                 n.text = Mathf.CeilToInt(dur - tt).ToString();
-                if (Input.GetKeyDown(KeyCode.Space) && !Guia.EnPantalla) break;
+                if (Input.GetKeyDown(KeyCode.Space) && !Guia.EnPantalla && !g.Pausado) break;
                 tt += Time.deltaTime;
                 yield return null;
             }
@@ -220,7 +220,7 @@ namespace Linea0.Sala
                 UI.Ubicar(ayuda.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 240), new Vector2(1600, 40));
                 float tt = 0, dur = g.auto ? 0.2f : 10f;
                 yield return null;
-                while (tt < dur && !Input.GetKeyDown(KeyCode.Space)) { cuenta.text = Mathf.CeilToInt(dur - tt).ToString(); tt += Time.deltaTime; yield return null; }
+                while (tt < dur && !(Input.GetKeyDown(KeyCode.Space) && Time.timeScale > 0)) { cuenta.text = Mathf.CeilToInt(dur - tt).ToString(); tt += Time.deltaTime; yield return null; }
                 cuenta.text = ""; ayuda.text = "";
                 if (salida)
                 {
