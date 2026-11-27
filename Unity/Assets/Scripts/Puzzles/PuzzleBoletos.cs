@@ -163,7 +163,7 @@ namespace Linea0.Puzzles
                 for (int i = 0; i < Base; i++)
                     if (Quiere(i) == 0 && Disponibles(i) > 0 && Cabe(i)) { accionPoner = i; return; }
             }
-            for (int k = ruta.Count - 1; k >= 0; k--)
+            for (int k = ruta.Count - 1; k >= 0 && !enChoque; k--)
                 if (Usados(ruta[k]) > Quiere(ruta[k])) { accionSacar = ruta[k]; return; }
             if (!enChoque)
                 foreach (int i in P.solucion)

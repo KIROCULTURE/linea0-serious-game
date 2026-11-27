@@ -46,6 +46,7 @@ namespace Linea0.Sala
         {
             foreach (var gd in Datos.guias) PlayerPrefs.DeleteKey(Prefijo + gd.clave);
             foreach (var a in Datos.avisos) PlayerPrefs.DeleteKey(Prefijo + "aviso_" + a.clave);
+            PlayerPrefs.DeleteKey("linea0_f3_abierto"); // el próximo arranque parte en 0.1
             PlayerPrefs.Save();
             saltadas.Clear(); avisosSesion.Clear(); vistasSesion.Clear();
         }

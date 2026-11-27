@@ -5,7 +5,7 @@
 - Probado: 55 tests en verde; `-auto`, `-auto -fallar -solo` y `-auto -demo` terminan sin excepciones.
 - Sin probar: no se revisó la pantalla a ojo ni con mouse real (sin capturas).
 - No entró: Estación sin nombre jugable, test de 12 palabras, pistas 1 y 3 (flecha y mano), votación nueva del Sin vía.
-- Release en GitHub pendiente: `gh` no tiene sesión en este PC. La build está en el Escritorio (`Linea0_R_UnaMecanica_0648.zip`).
+- Release en GitHub pendiente: `gh` no tiene sesión en este PC. La build está en el Escritorio (`Linea0_R_UnaMecanica_0659.zip`).
 
 ## Release anterior: build-F4_Revision-0913
 
@@ -33,6 +33,7 @@ Revisé las 100 capturas de `-auto` a 1366×768 y 1920×1080, y probé además 1
 
 | # | Defecto | Causa | Arreglo |
 |---|---|---|---|
+| R_UnaMecanica | Fase 3: soltar boletos en la vía, zonas 0 a 5 y √2. Reemplaza a las anteriores | ~25 min completo · ~3 min el Modo demo | **Sí (la recomendada)** |
 | 1 | La forma (▲ ● ■ ◆) se montaba sobre la letra y el ◆ quedaba más arriba (marcador y alternativas) | La forma usaba como pivote su borde izquierdo, y el rombo giraba en torno a ese borde | Pivote al centro. En la píldora van la forma y la letra a la izquierda, y el número a la derecha |
 | 2 | "DE TURNO" pegado al borde de la barra | Píldoras muy bajas | Píldoras más arriba y más bajas (58 px), con la etiqueta debajo y aire hasta el borde |
 | 3 | Reloj y "SALIDA" cortados en ventana | La ventana podía quedar más grande que el monitor (al pasar a ventana con Alt+Enter u Opciones) | La ventana se ajusta al 80 % del monitor. SALIDA y DESTINO no se salen del borde de la vía |
@@ -126,7 +127,7 @@ Textos: con el skill de edición corregí tres frases de pantalla con dos puntos
 | Hito | Qué se ve al jugarla | Duración | ¿Sirve para presentar? |
 |---|---|---|---|
 | M0_Base | Menú con título y "Próximamente" (solo prueba que compila y arranca) | — | No |
-| M5_Completo | Todo el GDD: las 7 zonas con esenciales y refuerzos, ritmo adaptativo (regla 6.14) y hoja imprimible | 26–34 min completo · ~5 min el Modo demo | **Sí (la recomendada)** |
+| M5_Completo | Todo el GDD: las 7 zonas con esenciales y refuerzos, ritmo adaptativo (regla 6.14) y hoja imprimible | 26–34 min completo · ~5 min el Modo demo | Sí |
 | M3_Esencial | Todos los esenciales del GDD, incluidas 5.2 Rueda y 5.3 Clasificar | ~30 min completo | Sí |
 | M4_Presentable | Igual que M2 más pulido: el pasajero baja al llegar, margen para el tren, UI revisada en 1366×768 y 16:10 | ~30 min completo · ~5 min el Modo demo | Sí |
 | M2_LoopCompleto | Juego de punta a punta: menú → cuadrillas → control de entrada → Zonas 0 a 6 (esenciales y Sin vía; refuerzos según la regla 6.14) → control de salida → final con plano, ganadora y reporte. Modo demo, Elegir zona y Opciones | ~30 min completo · ~5 min el Modo demo | **Sí** |
@@ -181,19 +182,13 @@ Cada build está en `Builds/<hito>/` y comprimida en `Builds/<hito>.zip`. Las pr
 - `MENSAJES_CHAT.md`: no apareció en ningún `git pull` (M2, M3, M4 y M5), así que no hubo instrucciones del diseñador que aplicar.
 
 ## 5. Para presentar mañana
-- Qué abrir: `Escritorio\Linea0_Presentacion_0801.zip` (respaldo seguro: `Linea0_Presentacion_0720.zip`). Cópialo al pendrive. En el PC del proyector, descomprímelo completo y abre `Juego/Linea0.exe`: el `.exe` solo no funciona. Si Windows dice "Windows protegió su PC", haz clic en Más información → Ejecutar de todas formas. Si abre en ventana, Alt+Enter. Las instrucciones están en `COMO_ABRIR.txt`, y el guion y las hipótesis en `PARA_PRESENTAR.md`, ambos dentro del zip.
-- **Verificado antes de presentar:**
-  - Prueba de humo con `-logFile`: 0 excepciones y 0 errores.
-  - Partida automática completa a 1366×768 y 1920×1080 (con fallas, pistas y Saltar): 0 excepciones.
-  - Los textos no se salen de sus recuadros.
-- **Modo demo:** Menú → *Modo demo*. Parte en la Zona 2 con 4 cuadrillas y puntos de ejemplo, juega toda la zona (con refuerzos) y termina en el final y el reporte con datos de ejemplo.
-- **Guion de 5 minutos (todo dentro del Modo demo):**
-  1. *(1 min)* Menú → Modo demo. Pasa rápido "Cómo jugar" y muestra el marcador con la cuadrilla DE TURNO.
-  2. *(1,5 min)* 2.1: elige el boleto −5 y presiona Partir. El tren choca con la topera. Clic en la topera agrietada: se abre el túnel. Vuelve a Partir: Apuesta del andén (Espacio la salta), el tren llega a −2 y aparece "¿Quién predijo bien?".
-  3. *(1,5 min)* Saltar (arriba a la derecha) hasta 2.7 Sin vía: la cuenta sola, 4 alternativas, y el tren comprueba en la recta.
-  4. *(1 min)* El final: plano ℕ ⊂ ℤ ⊂ ℚ ⊂ ℝ, ganadora y "Ver reporte". Cierra con las 4 hipótesis.
-- **Hipótesis del prototipo (GDD 9.2):**
-  - H1: con predicción obligatoria y puntos al primer intento, el curso piensa la cuenta. Se mide con el % de logros al primer intento por zona.
-  - H2: todo el curso participa con un solo PC. Se mide con el promedio de cuadrillas que predicen bien por viaje.
-  - H3: el curso entiende más al final. Se mide con la diferencia entre el control de entrada y el de salida.
-  - H4: cabe en 45 minutos. Se mide con el tiempo total del reporte.
+- Qué copiar al pendrive: `Escritorio${Z}.zip` (respaldo: `Linea0_F4_Revision_0913.zip`). Descomprimir completo y abrir `Juego/Linea0.exe`. Si Windows avisa, Más información → Ejecutar de todas formas.
+- **No abrirlo antes en el PC del proyector:** solo el primer arranque parte en 0.1. Si ya se abrió: Opciones → *Volver a mostrar las guías*, cerrar y abrir.
+- **Antes de la clase:** jugar con mouse las zonas 0 a 3 en otro PC.
+- **Guion de 5 minutos:**
+  1. *(1 min)* 0.1: arrastrar el +2 a la vía. El tren salta y la cuenta se escribe sola.
+  2. *(1 min)* 0.2: pasarse con +3 y +4, sacar un boleto y llegar con +2 y +3.
+  3. *(2 min)* Menú → *Modo demo* (Zona 2): 2.1 el muro del cero y el túnel; 2.4 sacar el −3; 2.6 vía tapada.
+  4. *(1 min)* Menú → *Elegir zona* → 3: soltar +1, pasarse y recibir el boleto nuevo +1/4.
+- En el primer arranque el botón *Menú* está arriba a la izquierda; desde la segunda vez el juego abre en el menú.
+- Hipótesis del prototipo (GDD 9.2): H1 se mide ahora con las llegadas limpias por zona; H2 con la votación en la vía tapada; H3 con control de entrada contra salida; H4 con el tiempo del reporte.
