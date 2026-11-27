@@ -1,6 +1,24 @@
 # AVANCE — Línea 0
 
-## Fase 3 · R_UnaMecanica (27 de noviembre)
+## Ronda extra · Linea0_R_UnaMecanica_0756.zip (reemplaza a la de las 06:59)
+- Pantalla revisada y corregida; pistas con flecha y mano; textos de hasta 12 palabras; Estación sin nombre jugable.
+- Aplicadas las 6 notas de revisión de las 07:45. Probado: 56 tests y `-auto`, `-auto -fallar -solo` y `-auto -demo` sin excepciones.
+- Sin probar con mouse real. Falta la votación nueva del Sin vía. Release en GitHub pendiente (`gh` sin sesión). Respaldo: la de las 06:59.
+
+### Arreglos de pantalla
+- Boletos de la mano y de la vía: ya no se corren ni se enciman.
+- Boletos largos en una sola línea; el contador de copias va en la esquina inferior derecha.
+- Tarjeta de la Zona 5: el texto cabe en el boleto.
+- Zona 4: vías más cortas, cada salto se lee.
+- Etiquetas de saltos cortos: ya no se montan.
+- Muro del cero: el tren rebota y lo deja a la vista.
+- Marcador: la cuadrilla de turno no se corta arriba.
+- "Ya sé jugar" pasa a la esquina inferior derecha.
+- El túnel "Bajo cero" se dibuja solo en la Zona 2.
+- Números chicos bajo las marcas de cuartos y décimas.
+- Al sacar un boleto aparece 2 segundos la resta, por ejemplo 2 − (−3) = 5.
+
+## Build anterior: 06:59 (respaldo)
 - Entró: soltar y sacar boletos, contador, zonas 0 a 5, guías, primera vez directo en 0.1, tarjeta y colección, viaje (5.2), choque en 3.1, 4.1 y 4.2, pista visual, llegada limpia y √2 con el Compás.
 - Probado: 55 tests en verde; `-auto`, `-auto -fallar -solo` y `-auto -demo` terminan sin excepciones.
 - Sin probar: no se revisó la pantalla a ojo ni con mouse real (sin capturas).
@@ -182,7 +200,7 @@ Cada build está en `Builds/<hito>/` y comprimida en `Builds/<hito>.zip`. Las pr
 - `MENSAJES_CHAT.md`: no apareció en ningún `git pull` (M2, M3, M4 y M5), así que no hubo instrucciones del diseñador que aplicar.
 
 ## 5. Para presentar mañana
-- Qué copiar al pendrive: `Escritorio${Z}.zip` (respaldo: `Linea0_F4_Revision_0913.zip`). Descomprimir completo y abrir `Juego/Linea0.exe`. Si Windows avisa, Más información → Ejecutar de todas formas.
+- Qué copiar al pendrive: `Escritorio\Linea0_R_UnaMecanica_0756.zip` (respaldo: `Linea0_R_UnaMecanica_0659.zip`). Descomprimir completo y abrir `Juego/Linea0.exe`. Si Windows avisa, Más información → Ejecutar de todas formas.
 - **No abrirlo antes en el PC del proyector:** solo el primer arranque parte en 0.1. Si ya se abrió: Opciones → *Volver a mostrar las guías*, cerrar y abrir.
 - **Antes de la clase:** jugar con mouse las zonas 0 a 3 en otro PC.
 - **Guion de 5 minutos:**
