@@ -65,8 +65,8 @@ namespace Linea0.Juego
             P.ayuda.button.onClick.AddListener(() => { if (actual != null && !Linea0.Sala.Guia.EnPantalla && !ayudaAbierta) StartCoroutine(Ayuda()); });
             P.saltar.button.onClick.AddListener(() => StartCoroutine(ConfirmarSaltar()));
             P.MostrarJuego(false);
-            if (auto && demoArg) StartCoroutine(ConComoJugar(Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 })));
-            else if (auto) StartCoroutine(Menu());
+            if (auto && demoArg) StartCoroutine(Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }));
+            else if (auto || PlayerPrefs.GetInt(Abierto, 0) == 0) StartCoroutine(PrimeraVez());
             else StartCoroutine(Menu());
         }
 
@@ -98,6 +98,113 @@ namespace Linea0.Juego
         {
             if (dirCapturas == null) return;
             ScreenCapture.CaptureScreenshot(Path.Combine(dirCapturas, nombre.Replace('.', '_') + ".png"));
+        }
+
+        // ------------------------------------------------------------------ primera vez
+
+        const string Abierto = "linea0_f3_abierto";
+        Canvas menuChico;
+
+        /// <summary>La primera vez el juego parte en 0.1; después de 0.2 se elige cómo jugar (GDD 13.4).</summary>
+        IEnumerator PrimeraVez()
+        {
+            if (!auto) { PlayerPrefs.SetInt(Abierto, 1); PlayerPrefs.Save(); }
+            S = new Sesion { conCuadrillas = false };
+            Linea0.Sala.Guia.NuevaPartida();
+            tunelAbierto = false;
+            menuChico = UI.Lienzo("MenuChico", 20);
+            var m = UI.BotonContorno(menuChico.transform, "Menú", 30, () =>
+            {
+                StopAllCoroutines();
+                QuitarMenuChico();
+                UI.Limpiar(P.overlay);
+                Linea0.Sala.Guia.EnPantalla = false;
+                actual = null; ayudaAbierta = false;
+                P.LimpiarPuzzle();
+                StartCoroutine(Menu());
+            });
+            UI.Ubicar(m.rt, new Vector2(0, 1), new Vector2(14, -22), new Vector2(130, 60), new Vector2(0, 1));
+            P.zonaPill.rectTransform.anchoredPosition = new Vector2(160, 0);
+            P.MostrarJuego(true);
+            var zona = CargadorNiveles.Zona(0);
+            P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora);
+            Marcador.Refrescar(P, S);
+            Coleccion(0, false);
+            foreach (var p in PuzzlesDe(0, true)) yield return JugarPuzzle(p);
+            QuitarMenuChico();
+
+            var raiz = PantallaCompleta("ComoVanAJugar");
+            var t = UI.Texto(raiz, "¿Cómo van a jugar?", 90, Paleta.Texto);
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 260), new Vector2(1400, 130));
+            string elegido = null;
+            BotonCamino(raiz, "Con el curso", "Profe con proyector · 4 grupos", Paleta.Enteros, new Vector2(-340, -40), () => elegido = "curso");
+            BotonCamino(raiz, "Solo", "A tu ritmo", Paleta.Racionales, new Vector2(340, -40), () => elegido = "solo");
+            Captura("como_van_a_jugar");
+            if (auto) elegido = soloElegido ? "solo" : "curso";
+            while (elegido == null) yield return null;
+            Destroy(raiz.gameObject);
+            soloElegido = elegido == "solo";
+            yield return Partida(Enumerable.Range(1, CargadorNiveles.Datos.zonas.Length - 1).ToList(), true, false);
+        }
+
+        void QuitarMenuChico()
+        {
+            if (menuChico != null) Destroy(menuChico.gameObject);
+            menuChico = null;
+            P.zonaPill.rectTransform.anchoredPosition = new Vector2(28, 0);
+        }
+
+        // ------------------------------------------------------------------ colección de boletos
+
+        /// <summary>Boletos ganados antes de la zona z; con 'conLaZona', también el de esa zona.</summary>
+        void Coleccion(int z, bool conLaZona)
+        {
+            coleccion.Clear();
+            foreach (var zona in CargadorNiveles.Datos.zonas)
+                if ((zona.numero < z || (conLaZona && zona.numero == z)) && !string.IsNullOrEmpty(zona.boletoNuevo))
+                    foreach (var b in zona.boletoNuevo.Split('|')) coleccion.Add((b, Paleta.Hex(zona.color)));
+            DibujarColeccion();
+        }
+
+        readonly List<(string, Color)> coleccion = new List<(string, Color)>();
+
+        void DibujarColeccion()
+        {
+            UI.Limpiar(P.coleccion);
+            float x = 0;
+            for (int i = coleccion.Count - 1; i >= 0; i--)
+            {
+                var (texto, c) = coleccion[i];
+                if (texto.Contains("saltos")) texto = "3×4";
+                float w = Mathf.Max(64, texto.Length * 13 + 22);
+                var caja = UI.Caja(P.coleccion, "Boleto", c);
+                caja.raycastTarget = false;
+                UI.Ubicar(caja.rectTransform, new Vector2(1, 0.5f), new Vector2(-x, 0), new Vector2(w, 64), new Vector2(1, 0.5f));
+                var t = UI.Texto(caja.transform, UI.M(texto), 30, Paleta.TextoSobre(c));
+                UI.Llenar(t.rectTransform, 8, 8, 2, 2);
+                x += w + 10;
+            }
+        }
+
+        /// <summary>El boleto nuevo aparece grande y vuela a la colección.</summary>
+        public IEnumerator BoletoNuevo(string texto, Color c)
+        {
+            var caja = UI.Caja(P.overlay, "BoletoNuevo", c);
+            caja.raycastTarget = false;
+            var rt = UI.Ubicar(caja.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 260));
+            var t = UI.Texto(caja.transform, "Nuevo: " + UI.M(texto), 90, Paleta.TextoSobre(c));
+            UI.Llenar(t.rectTransform, 30, 30, 20, 20);
+            Captura("nuevo_" + texto.Replace("/", "_"));
+            yield return Ease.Pausa(auto ? 0.4f : 1.6f);
+            Vector3 desde = rt.position, hasta = P.coleccion.position;
+            yield return Ease.Durante(0.6f, k =>
+            {
+                rt.position = Vector3.Lerp(desde, hasta, Ease.SuaveInOut(k));
+                rt.localScale = Vector3.one * Mathf.Lerp(1, 0.2f, k);
+            });
+            Destroy(caja.gameObject);
+            coleccion.Add((texto, c));
+            DibujarColeccion();
         }
 
         // ------------------------------------------------------------------ pantallas de menú
@@ -153,12 +260,12 @@ namespace Linea0.Juego
             if (auto) { yield return null; yield return null; Destroy(raiz.gameObject); yield return ParaElProfe(false); elegido = soloElegido ? "solo" : "curso"; }
             while (elegido == null) yield return null;
             if (raiz != null) Destroy(raiz.gameObject);
-            if (elegido == "curso") { soloElegido = false; yield return ComoJugar(); yield return Partida(Enumerable.Range(0, CargadorNiveles.Datos.zonas.Length).ToList(), true, false); }
+            if (elegido == "curso") { soloElegido = false; yield return Partida(Enumerable.Range(0, CargadorNiveles.Datos.zonas.Length).ToList(), true, false); }
             else if (elegido == "solo") { soloElegido = true; yield return Partida(Enumerable.Range(0, CargadorNiveles.Datos.zonas.Length).ToList(), true, false); }
             else if (elegido == "profe") yield return ParaElProfe();
             else if (elegido == "zona") yield return ElegirZona();
             else if (elegido == "opciones") yield return MenuOpciones();
-            else if (elegido == "demo") { soloElegido = false; yield return ComoJugar(); yield return Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }); }
+            else if (elegido == "demo") { soloElegido = false; yield return Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }); }
         }
 
         /// <summary>Pantalla "Para el profe" (GDD 12.8): una sola pantalla, sin scroll.</summary>
@@ -170,8 +277,8 @@ namespace Linea0.Juego
             string[,] filas =
             {
                 { "Qué enseña", "Naturales, enteros, fracciones, decimales, una primera mirada a los reales y operaciones combinadas. Matemática 1° medio, Unidad 1, OA 1." },
-                { "Cuánto dura", "Unos 30 minutos de juego en un bloque de 45." },
-                { "Cómo se juega en sala", "Un PC con proyector y el curso en 4 cuadrillas que se turnan. La de turno decide el viaje y las otras anotan en su hoja dónde va a parar el tren." },
+                { "Cuánto dura", "Unos 25 minutos de juego en un bloque de 45." },
+                { "Cómo se juega en sala", "Un PC con proyector y 4 grupos que se turnan. El de turno suelta los boletos; en la vía tapada votan todos." },
                 { "Qué mide", "Las mismas 6 preguntas al inicio y al final, más el reporte por zona." },
                 { "Si algo se traba", "\"Saltar\" (arriba a la derecha) pasa al siguiente puzzle y \"?\" explica el actual." }
             };
@@ -241,9 +348,6 @@ namespace Linea0.Juego
         }
 
         IEnumerator RefrescarLuego(Action a) { yield return null; yield return null; a(); }
-
-        IEnumerator ComoJugar() => Linea0.Sala.ComoJugar.Mostrar(this);
-        IEnumerator ConComoJugar(IEnumerator siguiente) { yield return ComoJugar(); yield return siguiente; }
 
         List<Puzzle> PuzzlesDe(int zona, bool refuerzo) =>
             CargadorNiveles.PuzzlesDeZona(zona, refuerzo).Where(p => Implementados.Contains(p.Tipo)).ToList();
@@ -320,16 +424,16 @@ namespace Linea0.Juego
         {
             estado = Estado.Cuadrillas;
             var raiz = PantallaCompleta("Cuadrillas");
-            var t = UI.Texto(raiz, "Armen 4 cuadrillas", 80, Paleta.Texto);
+            var t = UI.Texto(raiz, "Armen 4 grupos", 80, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(1400, 110));
-            var d = UI.Texto(raiz, "Haz clic en una cuadrilla para sacarla o ponerla. En cada zona cambia el maquinista.", 38, Paleta.Via, TextAnchor.MiddleCenter, false);
-            UI.Ubicar(d.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -210), new Vector2(1600, 60));
+            var d = UI.Texto(raiz, "▲ Formen 4 grupos\n● En cada viaje juega un grupo\n■ Al final de cada zona votan todos", 38, Paleta.Via, TextAnchor.MiddleCenter, false);
+            UI.Ubicar(d.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -255), new Vector2(1600, 170));
             var botones = new List<UI.Boton>();
             for (int i = 0; i < 4; i++)
             {
                 int k = i;
                 var b = UI.CrearBoton(raiz, "", 60, Color.white, null);
-                UI.Ubicar(b.rt, new Vector2(0.5f, 0.5f), new Vector2(-570 + i * 380, 40), new Vector2(340, 300));
+                UI.Ubicar(b.rt, new Vector2(0.5f, 0.5f), new Vector2(-570 + i * 380, -60), new Vector2(340, 300));
                 b.fondo.sprite = UI.Cuadrado; b.fondo.type = Image.Type.Simple;
                 var f = UI.Forma(b.rt, i, Paleta.Cuadrillas[i], 120);
                 UI.Ubicar(f.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 40), f.rectTransform.sizeDelta);
@@ -363,7 +467,11 @@ namespace Linea0.Juego
             P.LimpiarPuzzle();
             P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora);
             Marcador.Refrescar(P, S);
-            MostrarPrioridad(z == 5);
+            MostrarPrioridad(false);
+            // en las zonas con choque el boleto aparece recién al pasarse
+            bool conChoque = PuzzlesDe(z, true).Any(x => x.manoChoque != null && x.manoChoque.Length > 0);
+            bool tarjeta = !conChoque && !string.IsNullOrEmpty(zona.boletoNuevo);
+            Coleccion(z, !conChoque);
             P.Dialogo("Central", zona.anuncio, Color.white);
             P.via.zona = z;
             P.via.tunel = z >= 3 || (z == 2 && tunelAbierto);
@@ -377,8 +485,16 @@ namespace Linea0.Juego
             UI.Llenar(t.rectTransform, 20, 20, 4, 4);
             var c = UI.Texto(caja, (string.IsNullOrEmpty(zona.conjunto) ? "" : zona.conjunto + " · ") + zona.hora, 46, Paleta.Via);
             UI.Ubicar(c.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(1200, 70));
-            var a = UI.Texto(caja, zona.anuncio, 40, Paleta.Texto, TextAnchor.MiddleCenter, false);
-            UI.Ubicar(a.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, -50), new Vector2(1200, 110));
+            var a = UI.Texto(caja, tarjeta ? zona.boletoNuevoTexto : zona.anuncio, 40, Paleta.Texto, TextAnchor.MiddleCenter, false);
+            UI.Ubicar(a.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, tarjeta ? -78 : -50), new Vector2(1200, tarjeta ? 60 : 110));
+            if (tarjeta)
+            {
+                c.text = "";
+                var bn = UI.Caja(caja, "Boleto", col);
+                UI.Ubicar(bn.rectTransform, new Vector2(0.5f, 0.5f), new Vector2(0, 15), new Vector2(700, 110));
+                var tb = UI.Texto(bn.transform, "Nuevo: " + UI.M(zona.boletoNuevo), 72, Paleta.TextoSobre(col));
+                UI.Llenar(tb.rectTransform, 20, 20, 8, 8);
+            }
             var s = new Senal();
             var b = UI.CrearBoton(caja, "Empezar", 50, Paleta.Texto, () => s.Dar());
             UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(360, 100));
@@ -431,6 +547,7 @@ namespace Linea0.Juego
             fallasPuzzle = 0;
             pistaNivel = 0;
             saltar = false;
+            if (p.Tipo == TipoPuzzle.Compas) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
             bool fin = false;
             Coroutine c = null;
             IEnumerator Envolver() { yield return pz.Jugar(); fin = true; }
@@ -466,6 +583,7 @@ namespace Linea0.Juego
             }
             actual = null;
             P.LimpiarPuzzle();
+            if (p.Tipo == TipoPuzzle.Compas) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
         }
 
         bool ayudaAbierta, probadoVer;

@@ -98,6 +98,21 @@ public class NivelesTests
         }
     }
 
+    [Test] public void AntesDelChoqueNoSeLlega()
+    {
+        foreach (var p in D.puzzles.Where(x => x.manoChoque != null && x.manoChoque.Length > 0))
+            foreach (var b in p.manoChoque)
+            {
+                var pos = p.Inicio;
+                for (int k = 0; k < b.Copias; k++)
+                {
+                    pos = b.Aplicar(pos);
+                    Assert.AreNotEqual(p.Meta.Valor, pos, p.id);
+                }
+                Assert.IsTrue(pos > p.Meta.Valor, p.id + ": tiene que poder pasarse");
+            }
+    }
+
     [Test] public void En24SeSacaElNegativo()
     {
         var p = CargadorNiveles.Puzzle("2.4");

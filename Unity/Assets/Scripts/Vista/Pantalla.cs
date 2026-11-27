@@ -18,7 +18,7 @@ namespace Linea0.Vista
         public Image dialogoCaja;
         public Via via;
         public Tren tren;
-        public RectTransform letreroPrioridad;
+        public RectTransform letreroPrioridad, coleccion;
 
         public const float AltoBarra = 104, AltoDialogo = 150, AltoPanel = 200;
 
@@ -82,9 +82,12 @@ namespace Linea0.Vista
             var cr = p.dialogoCaja.rectTransform;
             cr.anchorMin = new Vector2(0, 0); cr.anchorMax = new Vector2(1, 0);
             cr.pivot = new Vector2(0, 0);
-            cr.offsetMin = new Vector2(146, 4); cr.offsetMax = new Vector2(-300, 102);
+            cr.offsetMin = new Vector2(146, 4); cr.offsetMax = new Vector2(-680, 102);
             p.dialogoTexto = UI.Texto(cr, "", 42, Paleta.Texto, TextAnchor.MiddleLeft, false);
             UI.Llenar(p.dialogoTexto.rectTransform, 28, 20, 6, 6);
+
+            p.coleccion = UI.Nodo(p.dialogo, "Coleccion");
+            UI.Ubicar(p.coleccion, new Vector2(1, 0), new Vector2(-24, 53), new Vector2(630, 70), new Vector2(1, 0.5f));
 
             p.letreroPrioridad = UI.Nodo(p.juego, "Prioridad");
             p.letreroPrioridad.gameObject.SetActive(false);

@@ -121,6 +121,7 @@ namespace Linea0.Datos
         public Boleto[] mano;
         public Boleto[] rutaInicial; // boletos que ya están en la vía
         public Boleto[] manoChoque;  // mano antes del boleto nuevo
+        public int subdivisionChoque;
         public int casillas;
         public string[] rangoVia;
         public int subdivision;

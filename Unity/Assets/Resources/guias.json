@@ -10,7 +10,7 @@
     {"clave":"5.5","pasos":[{"ancla":"compas:punta","texto":"Arrastra la punta de la diagonal hasta la vía.","espera":"accion","gesto":"arrastrar"}]}
   ],
   "avisos": [
-    {"clave":"pista","ancla":"pista","texto":"¿Atascado? Pide una pista. Hay tres por puzzle."},
+    {"clave":"pista","ancla":"pista","texto":"¿Atascado? Pide una pista: brilla el boleto que sirve."},
     {"clave":"control_curso","ancla":"alternativas","texto":"Voten con los dedos: 1, 2, 3 o 4. El profe marca cuántos acertaron.","soloCurso":true},
     {"clave":"control_solo","ancla":"alternativas","texto":"Elige tu respuesta. La misma pregunta vuelve al final del juego.","soloSolo":true},
     {"clave":"sinvia","ancla":"mantencion","texto":"Aquí la vía está tapada. Resuelve con números y el tren comprueba."},
