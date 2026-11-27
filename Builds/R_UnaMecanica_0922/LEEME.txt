@@ -1,0 +1,9 @@
+Línea 0 · build R_UnaMecanica 0922
+Abrir Juego\Linea0.exe (no se instala ni necesita internet).
+La primera vez en cada PC parte directo en 0.1: no lo abran antes en el PC de la presentación.
+Si ya se abrió: Menú > Opciones > Volver a mostrar las guías, cerrar y abrir de nuevo.
+Después de 0.2 se elige Con el curso o Solo.
+Se juega soltando boletos en la vía (arrastrar o tocar). Sacar un boleto deshace el salto.
+Menú o Esc: pausa, reiniciar el viaje o volver al menú.
+Saltar pasa un puzzle; Pista: flecha, brillo y mano. Alt+Enter: pantalla completa.
+Zonas 0 a 5 y la Estación sin nombre, unos 25 minutos. Modo demo: Zona 2.
