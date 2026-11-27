@@ -205,7 +205,7 @@ namespace Linea0.Sala
 
             mano.SetAsLastSibling(); // la mano va encima del globo
             var ya = UI.BotonContorno(raiz, "Ya sé jugar", 34, () => saltar = true);
-            UI.Ubicar(ya.rt, new Vector2(1, 1), new Vector2(-24, -Pantalla.AltoBarra - 20), new Vector2(260, 80), new Vector2(1, 1));
+            UI.Ubicar(ya.rt, new Vector2(1, 0), new Vector2(-24, 20), new Vector2(260, 76), new Vector2(1, 0));
 
             float t = 0; bool capturado = false, autoHecho = false;
             while (true)

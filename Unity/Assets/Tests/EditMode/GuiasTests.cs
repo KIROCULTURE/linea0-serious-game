@@ -23,7 +23,7 @@ public class GuiasTests
 
     [Test] public void GuiasDelGdd()
     {
-        string[] claves = { "0.1", "0.2", "1.1", "1.3", "2.1", "2.4", "5.2", "5.5" };
+        string[] claves = { "0.1", "0.2", "1.1", "1.3", "2.1", "2.4", "5.2" };
         CollectionAssert.AreEquivalent(claves, Guia.Datos.guias.Select(g => g.clave).ToArray());
         Assert.AreEqual(3, Guia.Buscar("0.1").pasos.Length);
         Assert.AreEqual(7, Guia.Datos.avisos.Length);

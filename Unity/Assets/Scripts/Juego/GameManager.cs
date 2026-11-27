@@ -44,7 +44,7 @@ namespace Linea0.Juego
         {
             TipoPuzzle.Boletos, TipoPuzzle.Contar, TipoPuzzle.Repartir, TipoPuzzle.SinVia, TipoPuzzle.Divisor,
             TipoPuzzle.Lupa, TipoPuzzle.Compas, TipoPuzzle.Jerarquia, TipoPuzzle.Serpiente, TipoPuzzle.ContarSaltos,
-            TipoPuzzle.Rueda, TipoPuzzle.Clasificar
+            TipoPuzzle.Rueda, TipoPuzzle.Clasificar, TipoPuzzle.SinNombre
         };
 
         void Start()
@@ -65,7 +65,9 @@ namespace Linea0.Juego
             P.ayuda.button.onClick.AddListener(() => { if (actual != null && !Linea0.Sala.Guia.EnPantalla && !ayudaAbierta) StartCoroutine(Ayuda()); });
             P.saltar.button.onClick.AddListener(() => StartCoroutine(ConfirmarSaltar()));
             P.MostrarJuego(false);
-            if (auto && demoArg) StartCoroutine(Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }));
+            int za = Array.IndexOf(args, "-zona");
+            if (auto && za >= 0) StartCoroutine(Partida(new List<int> { int.Parse(args[za + 1]) }, false, false));
+            else if (auto && demoArg) StartCoroutine(Partida(new List<int> { 2 }, false, true, new HashSet<int> { 2 }));
             else if (auto || PlayerPrefs.GetInt(Abierto, 0) == 0) StartCoroutine(PrimeraVez());
             else StartCoroutine(Menu());
         }
@@ -187,7 +189,7 @@ namespace Linea0.Juego
         }
 
         /// <summary>El boleto nuevo aparece grande y vuela a la colección.</summary>
-        public IEnumerator BoletoNuevo(string texto, Color c)
+        public IEnumerator BoletoNuevo(string texto, Color c, bool guardar = true)
         {
             var caja = UI.Caja(P.overlay, "BoletoNuevo", c);
             caja.raycastTarget = false;
@@ -203,7 +205,7 @@ namespace Linea0.Juego
                 rt.localScale = Vector3.one * Mathf.Lerp(1, 0.2f, k);
             });
             Destroy(caja.gameObject);
-            coleccion.Add((texto, c));
+            if (guardar) coleccion.Add((texto, c));
             DibujarColeccion();
         }
 
@@ -531,6 +533,7 @@ namespace Linea0.Juego
                 case TipoPuzzle.ContarSaltos: return new PuzzleContarSaltos();
                 case TipoPuzzle.Rueda: return new PuzzleRueda();
                 case TipoPuzzle.Clasificar: return new PuzzleClasificar();
+                case TipoPuzzle.SinNombre: return new PuzzleSinNombre();
             }
             return null;
         }
@@ -547,7 +550,7 @@ namespace Linea0.Juego
             fallasPuzzle = 0;
             pistaNivel = 0;
             saltar = false;
-            if (p.Tipo == TipoPuzzle.Compas) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
+            if (p.Tipo == TipoPuzzle.SinNombre) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
             bool fin = false;
             Coroutine c = null;
             IEnumerator Envolver() { yield return pz.Jugar(); fin = true; }
@@ -583,7 +586,7 @@ namespace Linea0.Juego
             }
             actual = null;
             P.LimpiarPuzzle();
-            if (p.Tipo == TipoPuzzle.Compas) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
+            if (p.Tipo == TipoPuzzle.SinNombre) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
         }
 
         bool ayudaAbierta, probadoVer;
@@ -601,7 +604,8 @@ namespace Linea0.Juego
             { TipoPuzzle.Rueda, "Haz rodar la rueda una vuelta y frena donde quedó el punto rojo." },
             { TipoPuzzle.Clasificar, "Arrastra cada número a la línea más chica que lo contiene." },
             { TipoPuzzle.Jerarquia, "Toca los vagones en el orden en que parten: ( ), después × :, después + −." },
-            { TipoPuzzle.Serpiente, "Predice dónde termina. El tren hace cada paso en orden." }
+            { TipoPuzzle.Serpiente, "Predice dónde termina. El tren hace cada paso en orden." },
+            { TipoPuzzle.SinNombre, "Toca el boleto para acercarte a la estación." }
         };
 
         /// <summary>Botón "?" (GDD 12.7): qué hay que lograr y cómo se usa la herramienta. No cuenta como pista.</summary>

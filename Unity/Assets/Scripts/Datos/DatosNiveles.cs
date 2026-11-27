@@ -3,7 +3,7 @@ using Linea0.Matematica;
 
 namespace Linea0.Datos
 {
-    public enum TipoPuzzle { Contar, Boletos, Repartir, Divisor, Lupa, ContarSaltos, SinVia, Compas, Rueda, Clasificar, Jerarquia, Serpiente }
+    public enum TipoPuzzle { Contar, Boletos, Repartir, Divisor, Lupa, ContarSaltos, SinVia, Compas, Rueda, Clasificar, Jerarquia, Serpiente, SinNombre }
 
     [Serializable]
     public class DatosNiveles

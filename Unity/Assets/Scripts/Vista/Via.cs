@@ -23,6 +23,7 @@ namespace Linea0.Vista
         public bool topera = true;
         public bool toperaAgrietada;
         public int subdivision;
+        public bool rotulos;   // números bajo las marcas aunque no sea la Zona 3 o 4
         public Color colorSubdivision = Paleta.Racionales;
         public string estilo = "";
         public Posicion? salida;
@@ -163,7 +164,7 @@ namespace Linea0.Vista
 
         void DibujarTunel()
         {
-            if (!tunel || min >= 0) return;
+            if (!tunel || zona != 2 || min >= 0) return;
             float x0 = Mathf.Clamp(X(0), 0, Ancho);
             if (x0 <= 0) return;
             float techo = Mathf.Min(Alto - 60, YVia + 330);
@@ -202,6 +203,8 @@ namespace Linea0.Vista
                     }
             }
 
+            if (subdivision > 1 && (rotulos || zona == 3 || zona == 4)) RotularMarcas();
+
             if (hayTopera)
             {
                 float x0 = X(0) - 34;
@@ -221,6 +224,28 @@ namespace Linea0.Vista
                 }
             }
             else toperaRT = null;
+        }
+
+        /// <summary>Número chico bajo cada marca; si van muy juntas, solo cada diez.</summary>
+        void RotularMarcas()
+        {
+            int cada = PxPorUnidad / subdivision >= 62 ? 1 : 10;
+            if (PxPorUnidad * cada / subdivision < 62) return;
+            long ini = (long)Math.Ceiling(min * subdivision), fin = (long)Math.Floor(max * subdivision);
+            bool dec = colorSubdivision == Paleta.Decimales;
+            for (long j = ini; j <= fin; j++)
+            {
+                if (j <= 0 || j % subdivision == 0 || j % cada != 0) continue;
+                double v = j / (double)subdivision;
+                if (destino.HasValue && Math.Abs(destino.Value.ToDouble() - v) < 1e-9) continue;
+                float x = X(v);
+                if (x < 40 || x > Ancho - 40) continue;
+                string s = dec ? new Racional(j, subdivision).ToTexto(true) : j + "/" + subdivision;
+                var t = UI.Texto(capaVia, s, 24, Paleta.Via);
+                t.resizeTextForBestFit = false;
+                t.horizontalOverflow = HorizontalWrapMode.Overflow;
+                UI.Ubicar(t.rectTransform, Vector2.zero, new Vector2(x, YVia - 30), new Vector2(90, 28));
+            }
         }
 
         static Color ColorEstacion(long k)
@@ -387,6 +412,7 @@ namespace Linea0.Vista
             marcas.Clear();
             alRedibujar = null;
             subdivision = 0;
+            rotulos = false;
             estilo = "";
             salida = null; destino = null; letreroDestino = null; destinoIluminado = false;
             mostrarPildoras = true;

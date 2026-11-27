@@ -204,7 +204,7 @@ namespace Linea0.Puzzles
         }
 
         /// <summary>Redibuja los arcos de los primeros n boletos de la ruta.</summary>
-        void DibujarArcos(int n)
+        void DibujarArcos(int n, bool conUltima = true)
         {
             V.LimpiarArcos();
             var p = P.Inicio;
@@ -213,7 +213,7 @@ namespace Linea0.Puzzles
                 var b = todos[ruta[k]];
                 var saltos = Saltos(b, p);
                 for (int j = 0; j < saltos.Count; j++)
-                    Arco(saltos[j].a, saltos[j].b, saltos[j].et, ColorBoleto(b, Dec), k == n - 1 && j == saltos.Count - 1).Progreso(1);
+                    Arco(saltos[j].a, saltos[j].b, saltos[j].et, ColorBoleto(b, Dec), conUltima && k == n - 1 && j == saltos.Count - 1).Progreso(1);
                 p = b.Aplicar(p);
             }
         }
@@ -252,13 +252,13 @@ namespace Linea0.Puzzles
             }
             yield return V.Incluir(saltos.Min(s => s.b.ToDouble()));
             yield return V.Incluir(saltos.Max(s => s.b.ToDouble()));
-            DibujarArcos(ruta.Count);
+            DibujarArcos(ruta.Count, false);
             ruta.Add(i);
             Refrescar();
             float dur = saltos.Count > 4 ? 0.3f : saltos.Count > 1 ? 0.45f : -1;
             foreach (var s in saltos)
             {
-                var a = Arco(s.a, s.b, s.et, ColorBoleto(boleto, Dec), true);
+                var a = Arco(s.a, s.b, s.et, ColorBoleto(boleto, Dec), saltos.Count == 1);
                 yield return T.Mover(s.b, dur, a.Progreso);
             }
             DibujarArcos(ruta.Count);
@@ -277,6 +277,7 @@ namespace Linea0.Puzzles
         {
             int k = ruta.LastIndexOf(i);
             if (k < 0) yield break;
+            var antes = Donde();
             ocupado = true;
             brilla = -1;
             ruta.RemoveAt(k);
@@ -286,7 +287,27 @@ namespace Linea0.Puzzles
             yield return V.Incluir(p.ToDouble());
             DibujarArcos(ruta.Count);
             yield return T.Mover(p);
+            string quitado = todos[i].Cuenta(true);
+            if (todos[i].operacion == "viaje") quitado = " " + Racional.Menos + quitado.Substring(2);
+            MostrarResta(UI.M(Num(antes)) + quitado + " = " + UI.M(Num(p)));
+            G.Captura(P.id + "_saco");
+            // si con eso llegó, se deja leer antes de seguir
+            if (p == Meta && !enChoque) yield return Ease.Pausa(G.auto ? 0.4f : 2f);
             ocupado = false;
+        }
+
+        RectTransform resta;
+
+        /// <summary>"2 − (−3) = 5" bajo el contador durante 2 segundos.</summary>
+        void MostrarResta(string s)
+        {
+            if (resta != null) Object.Destroy(resta.gameObject);
+            var caja = UI.Caja(Pa.panel, "Resta", Paleta.Texto, UI.Pildora);
+            caja.raycastTarget = false;
+            resta = UI.Ubicar(caja.rectTransform, new Vector2(0, 1), new Vector2(700, -208), new Vector2(560, 90), new Vector2(0, 1));
+            var t = UI.Texto(caja.transform, s, 50, Color.white);
+            UI.Llenar(t.rectTransform, 24, 24, 4, 4);
+            Object.Destroy(caja.gameObject, 2f);
         }
 
         /// <summary>2.1: el muro del cero se agrieta y al tocarlo se abre el túnel.</summary>
@@ -483,13 +504,14 @@ namespace Linea0.Puzzles
                 var b = todos[i];
                 var bt = Boleto(filaMano, b.Etiqueta(), ColorBoleto(b, Dec), () => Pedir(k));
                 bool varias = i < Base && b.Copias > 1;
-                float margen = varias ? 140 : 80;
+                float margen = varias ? 130 : 80;
                 float w = Mathf.Clamp(UnaLinea(bt.texto) + margen, 220, 430);
                 UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x, 0), new Vector2(w, 100));
                 Ajustar(bt.texto, w - margen);
-                var n = UI.Texto(bt.rt, "", 32, Paleta.TextoSobre(ColorBoleto(b, Dec)), TextAnchor.MiddleRight);
-                UI.Ubicar(n.rectTransform, new Vector2(1, 0.5f), new Vector2(-16, 0), new Vector2(70, 50));
-                UI.Llenar(bt.texto.rectTransform, 40, varias ? 84 : 16, 4, 4);
+                var n = UI.Texto(bt.rt, "", 26, Paleta.TextoSobre(ColorBoleto(b, Dec)), TextAnchor.LowerRight);
+                UI.Ubicar(n.rectTransform, new Vector2(1, 0), new Vector2(-10, 6), new Vector2(60, 32), new Vector2(1, 0));
+                bt.texto.alignment = TextAnchor.MiddleCenter;
+                UI.Llenar(bt.texto.rectTransform, 40, 40, 4, 4);
                 copias.Add(n);
                 x += w + 24;
                 mano.Add(bt);
