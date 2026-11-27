@@ -33,3 +33,6 @@ Revisé el loop completo pensando en alguien que abre el `.exe` sin que nadie le
 - Ningún texto pasa de 12 palabras.
 
 `CLAUDE.md` (Fase 3, R2) ya está actualizado.
+
+## 27 de noviembre, 06:15 · Quedan 2 horas
+La clase es a las 8:30. Sigue el "Plan de 2 horas" que está al inicio de la Fase 3 en `CLAUDE.md`: mecánica y contenido primero, extras en orden, build a las 07:35 haya lo que haya y Escritorio antes de las 07:55.

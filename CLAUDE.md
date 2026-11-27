@@ -5,6 +5,43 @@ Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenid
 ## Fase 3 (27 de noviembre): una sola mecánica
 **Lee esta sección primero, después la sección 13 del GDD y mira `docs/una_mecanica.png`.** Las fases 1 y 2 ya se entregaron (último release bueno: build-F4_Revision-0913). Las reglas 1 a 8 siguen valiendo. Se presenta mañana: trabaja de corrido sin preguntar.
 
+### Plan de 2 horas (27 de noviembre, 06:15) · manda sobre los hitos R1–R3 de abajo
+La clase es a las 8:30. Sigue este orden. Lo que no esté listo a la hora de corte se deja fuera. El resto de esta sección y el GDD 13 son la referencia de cada punto.
+
+**Paso 1 · 06:15 a 07:10 (obligatorio):**
+- Hacer la mecánica en `PuzzleBoletos`:
+  - Soltar arrastrando o tocando, con salto inmediato.
+  - Sacar un boleto deshace su salto.
+  - `copias` por boleto.
+  - Fila "En la vía" agrupada.
+  - Contador en vivo.
+  - Mensajes "Te faltan" y "Te pasaste por".
+  - Al llegar: Nombra y Seguir.
+  - Fuera del flujo: Partir, Apuesta, "¿Quién predijo bien?" y palanca.
+- Cambiar los datos: `copias`, `casillas` como boletos distintos, `rutaInicial` y `solucion` con repetidos.
+- Pasar a `niveles.json` las zonas 0 a 5 según GDD 13.2 (Boletos y Sin vía).
+- Actualizar `guias.json` de 0.1 y 0.2 con los textos de GDD 13.3, sin el paso de Partir. **Si la guía espera un ancla que ya no existe, el juego se traba.**
+- Actualizar `NivelesTests` (fuerza bruta con copias). Commit.
+
+**Paso 2 · 07:10 a 07:35, en este orden.** Haz commit apenas funcione cada punto:
+1. La primera vez, el juego abre directo en 0.1. La elección curso/solo va después de 0.2 (GDD 13.4, punto 1).
+2. Tarjeta "Nuevo: +¼" al inicio de cada zona y colección de boletos arriba.
+3. Boleto `viaje` (5.2). Si no alcanzas, saca el 5.2 del JSON.
+4. Choque de 3.1 (GDD 13.4, punto 2). Si alcanza, también 4.1 y 4.2.
+5. Pista visual: solo hacer brillar el boleto que falta de la solución.
+6. Llegada limpia en el puntaje.
+- Para cerrar los reales, usa sin cambios el puzzle de Compás (√2) que ya existe, como "Estación sin nombre". La versión jugable de GDD 13.4 (punto 5) queda para después.
+
+**Corte · 07:35, haya lo que haya:**
+- Una corrida `-auto` para confirmar que nada se cuelga. Si un puzzle se cuelga, sácalo del JSON y sigue.
+- Tests y build `R_UnaMecanica`.
+- Zip, release `build-R_UnaMecanica-HHMM` y copia al Escritorio **antes de las 07:55**.
+- En `AVANCE.md`, en 5 líneas: qué entró y qué no.
+
+**Red de seguridad:** si a las 07:20 el paso 1 no funciona, vuelve a `hito-F4` en una rama aparte y deja en el Escritorio la build F4_Revision que ya existe. El grupo nunca se queda sin build para presentar.
+
+Ahorro de uso: Sonnet, sin subagentes, sin capturas, una sola build.
+
 **Por qué:** el feedback fue que el juego no se entiende y que los puzzles no tienen relación entre sí. Desde ahora todo el juego es **una sola acción: soltar boletos sobre la vía**. El tren salta al instante, sacar un boleto deshace el salto y la cuenta se escribe sola. Cada zona agrega un boleto nuevo.
 
 **Excepción a la regla 5:** el contenido nuevo es el de GDD 13.2 (ya verificado: cada puzzle tiene una sola solución). Cópialo tal cual a `niveles.json`. Lo demás del JSON viejo sale del flujo.
