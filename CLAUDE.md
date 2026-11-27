@@ -5,6 +5,13 @@ Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenid
 ## Fase 3 (27 de noviembre): una sola mecánica
 **Lee esta sección primero, después la sección 13 del GDD y mira `docs/una_mecanica.png`.** Las fases 1 y 2 ya se entregaron (último release bueno: build-F4_Revision-0913). Las reglas 1 a 8 siguen valiendo. Se presenta mañana: trabaja de corrido sin preguntar.
 
+### Ronda 3 (27 de noviembre, 08:05) · solo esto, rápido
+La build de las 07:56 es la buena: **no la borres**. Agrega una sola cosa: **un menú de pausa**.
+- El botón "Menú" de arriba a la izquierda aparece en **todas** las pantallas de juego, no solo en 0.1 y 0.2. La tecla Esc hace lo mismo.
+- Abre un panel encima del juego con 3 botones grandes: **Seguir** (cierra el panel), **Reiniciar este viaje** (vuelve a cargar el puzzle actual desde el inicio) y **Menú principal** (vuelve al menú, desde donde se llega a Elegir zona y al Modo demo).
+- Mientras el panel está abierto, no responde nada de lo que está detrás.
+- Commit, tests, una corrida `-auto`, build y zip `Linea0_R_UnaMecanica_HHMM.zip` en el Escritorio **antes de las 08:20**. Si a las 08:15 no funciona, revierte y no hagas build: la de las 07:56 sigue siendo la buena.
+
 ### Ronda extra (27 de noviembre, 07:30) · va antes que el plan de 2 horas
 La build de las 06:59 ya está en el Escritorio y es la de respaldo: **no la borres ni la sobrescribas**. Ahora toca dejar el juego lo mejor posible para la presentación de las 8:30. Sigue este orden, con un commit por punto. Si un cambio rompe algo, revierte ese commit y sigue con el siguiente.
 1. **Mirar la pantalla (máximo 20 min).** Corre `-auto -capturas` a 1920×1080 y a 1366×768, y abre cada captura. Arregla en el origen (anclas, pivotes, tamaños) todo lo que se vea mal en las piezas nuevas: la mano de boletos, la fila "En la vía", el contador, los mensajes "Te faltan" y "Te pasaste por", la tarjeta y la colección de boletos, y la pantalla de curso o solo. Busca texto cortado o encimado, boletos fuera de lugar y números descentrados. Anota en `AVANCE.md`, en una línea cada uno, qué arreglaste.
