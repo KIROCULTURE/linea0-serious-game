@@ -368,7 +368,7 @@ namespace Linea0.Vista
                 var cima = Punto(0.5f);
                 var pil = UI.Caja(arco.raiz, "Etiqueta", color, UI.Pildora);
                 pil.raycastTarget = false;
-                float w = Mathf.Max(96, texto.Length * 24 + 40);
+                float w = Mathf.Min(Mathf.Max(96, texto.Length * 24 + 40), Mathf.Max(96, dist - 6)); // no se monta en la del vecino
                 UI.Ubicar(pil.rectTransform, Vector2.zero, cima, new Vector2(w, 60));
                 var t = UI.Texto(pil.transform, texto, 38, Paleta.TextoSobre(color));
                 UI.Llenar(t.rectTransform, 6, 6, 2, 2);

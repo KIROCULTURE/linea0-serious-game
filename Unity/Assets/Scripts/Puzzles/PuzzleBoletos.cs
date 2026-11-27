@@ -27,10 +27,13 @@ namespace Linea0.Puzzles
         int accionPoner = -1, accionSacar = -1;
         int sacados;                                  // boletos propios sacados (llegada limpia)
         int brilla = -1;
-        bool ocupado, yaFallo, avisoPaso;
+        bool ocupado, yaFallo, avisoPaso, fotoPista;
         bool enChoque;                                // todavía con la mano que no alcanza
         RectTransform[] filas;
         RectTransform fantasma;
+        int nivelPista;
+        RectTransform flecha, flechaLinea, flechaPunta, flechaPildora, manoPista;
+        Text flechaTexto;
 
         Racional Meta => P.Meta.Valor;
         int Base => enChoque ? P.manoChoque.Length : P.mano == null ? 0 : P.mano.Length;
@@ -87,11 +90,13 @@ namespace Linea0.Puzzles
                 if (accionPoner >= 0)
                 {
                     int k = accionPoner; accionPoner = -1;
+                    OcultarPista();
                     yield return Soltar(k);
                 }
                 else if (accionSacar >= 0)
                 {
                     int k = accionSacar; accionSacar = -1;
+                    OcultarPista();
                     yield return Sacar(k);
                 }
                 else if (G.auto && !Guia.EnPantalla)
@@ -100,6 +105,7 @@ namespace Linea0.Puzzles
                     if (espera > 0.25f) { espera = 0; PasoAutomatico(); }
                 }
                 quieto += Time.deltaTime;
+                if (G.auto && !fotoPista && manoPista != null && quieto > 0.1f) { fotoPista = true; G.Captura(P.id + "_pista"); }
                 if (quieto > 20 && Pa.pista != null)
                     Pa.pista.fondo.color = Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Paleta.Sol : Color.white;
                 yield return null;
@@ -107,6 +113,7 @@ namespace Linea0.Puzzles
 
             ocupado = true;
             brilla = -1;
+            QuitarPista();
             Refrescar();
             Borrar();
             while (Guia.EnPantalla) yield return null;
@@ -192,7 +199,7 @@ namespace Linea0.Puzzles
 
         Via.Arco Arco(Racional a, Racional b, string et, Color c, bool conTexto)
         {
-            bool cabe = Mathf.Abs(V.X(b.ToDouble()) - V.X(a.ToDouble())) >= Mathf.Max(96, et.Length * 24 + 40);
+            bool cabe = Mathf.Abs(V.X(b.ToDouble()) - V.X(a.ToDouble())) >= 100;
             return V.CrearArco(a.ToDouble(), b.ToDouble(), cabe || conTexto ? et : "", c, 130);
         }
 
@@ -349,12 +356,14 @@ namespace Linea0.Puzzles
 
         // ------------------------------------------------------------------ pistas
 
-        /// <summary>Brilla el boleto que sobra en la vía o el que falta de la solución.</summary>
+        /// <summary>Pista 1: flecha hasta la meta. Pista 2: brilla el boleto. Pista 3: la mano lo arrastra.</summary>
         public override bool PistaVisual()
         {
             if (todos == null) return false;
-            if (enChoque) return true;
+            if (enChoque) { nivelPista = 1; return true; }
+            nivelPista = Mathf.Min(nivelPista + 1, 3);
             brilla = -1;
+            if (nivelPista < 2) return true;
             for (int k = ruta.Count - 1; k >= 0 && brilla < 0; k--)
                 if (Usados(ruta[k]) > Quiere(ruta[k])) brilla = ruta[k];
             if (brilla < 0)
@@ -363,8 +372,69 @@ namespace Linea0.Puzzles
             return true;
         }
 
+        void DibujarFlecha()
+        {
+            if (nivelPista < 1) return;
+            if (flecha == null)
+            {
+                flecha = UI.Llenar(UI.Nodo(V.capaEncima, "Flecha"));
+                var l = UI.Caja(flecha, "Linea", Paleta.Error); l.raycastTarget = false; flechaLinea = l.rectTransform;
+                var p = UI.Caja(flecha, "Punta", Paleta.Error, UI.Triangulo); p.raycastTarget = false; flechaPunta = p.rectTransform;
+                var c = UI.Caja(flecha, "Pildora", Paleta.Error, UI.Pildora); c.raycastTarget = false; flechaPildora = c.rectTransform;
+                flechaTexto = UI.Texto(c.transform, "", 32, Color.white);
+                UI.Llenar(flechaTexto.rectTransform, 10, 10, 2, 2);
+            }
+            var falta = Meta - Donde();
+            flecha.gameObject.SetActive(!ocupado && falta.Signo != 0);
+            if (falta.Signo == 0) return;
+            if (falta.Signo < 0) falta = -falta;
+            float x0 = V.X(T.x), x1 = V.X(Meta.ToDouble()), y = Via.YVia + 124;
+            UI.Ubicar(flechaLinea, Vector2.zero, new Vector2((x0 + x1) / 2, y), new Vector2(Mathf.Abs(x1 - x0), 8));
+            UI.Ubicar(flechaPunta, Vector2.zero, new Vector2(x1, y), new Vector2(30, 34), new Vector2(0.5f, 1f));
+            flechaPunta.localRotation = Quaternion.Euler(0, 0, x1 >= x0 ? -90 : 90);
+            UI.Ubicar(flechaPildora, Vector2.zero, new Vector2(Mathf.Clamp((x0 + x1) / 2, 140, V.Ancho - 140), y + 36), new Vector2(260, 50));
+            flechaTexto.text = (Pasado() ? "sobran " : "faltan ") + UI.M(Num(falta));
+        }
+
+        void MoverMano()
+        {
+            bool ver = nivelPista >= 3 && brilla >= 0 && !ocupado && !Guia.EnPantalla;
+            UI.Boton origen = null;
+            bool sacar = ver && Usados(brilla) > Quiere(brilla);
+            if (sacar) fichas.TryGetValue(brilla, out origen);
+            else if (ver && brilla < mano.Count) origen = mano[brilla];
+            if (origen == null)
+            {
+                if (manoPista != null) Object.Destroy(manoPista.gameObject);
+                manoPista = null;
+                return;
+            }
+            if (manoPista == null) manoPista = Guia.Mano(Pa.overlay);
+            Vector3 a = origen.rt.TransformPoint(origen.rt.rect.center), b;
+            if (sacar) b = new Vector3(a.x, filaMano.TransformPoint(filaMano.rect.center).y);
+            else { var e = V.Esquinas(V.X(T.x), Via.YVia + 40, 10, 10); b = (e[0] + e[2]) / 2; }
+            manoPista.position = Vector3.Lerp(a, b, Ease.SuaveInOut(Mathf.Repeat(Time.time * 0.6f, 1f)));
+        }
+
+        void OcultarPista()
+        {
+            if (flecha != null) flecha.gameObject.SetActive(false);
+            if (manoPista != null) Object.Destroy(manoPista.gameObject);
+            manoPista = null;
+        }
+
+        void QuitarPista()
+        {
+            nivelPista = 0;
+            if (flecha != null) Object.Destroy(flecha.gameObject);
+            if (manoPista != null) Object.Destroy(manoPista.gameObject);
+            flecha = manoPista = null;
+        }
+
         void Latir()
         {
+            DibujarFlecha();
+            MoverMano();
             if (brilla < 0) return;
             float onda = Mathf.Abs(Mathf.Sin(Time.time * 5));
             UI.Boton b = null;

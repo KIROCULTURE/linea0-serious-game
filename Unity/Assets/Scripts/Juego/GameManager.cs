@@ -552,7 +552,7 @@ namespace Linea0.Juego
             Coroutine c = null;
             IEnumerator Envolver() { yield return pz.Jugar(); fin = true; }
             c = StartCoroutine(Envolver());
-            if (auto && fallar) Pista();
+            if (auto && fallar) { Pista(); Pista(); Pista(); }
             if (auto && (p.id == "2.3" || (fallar && p.id == "1.4" && !probadoVer))) StartCoroutine(Ayuda()); // prueba del botón "?"
             float t0 = Time.time;
             while (!fin && !saltar && !reiniciar)

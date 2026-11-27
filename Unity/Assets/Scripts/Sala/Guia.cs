@@ -123,7 +123,7 @@ namespace Linea0.Sala
 
         /// <summary>Mano que apunta con el índice hacia arriba (punta del dedo = pivote).
         /// Imagen: "hand_point_n" del Cursor Pack de Kenney (CC0); si faltara, se dibuja con primitivas.</summary>
-        static RectTransform Mano(Transform padre)
+        public static RectTransform Mano(Transform padre)
         {
             if (manoSprite == null)
             {
