@@ -11,10 +11,10 @@
   ],
   "avisos": [
     {"clave":"pista","ancla":"pista","texto":"¿Atascado? Pide una pista: brilla el boleto que sirve."},
-    {"clave":"control_curso","ancla":"alternativas","texto":"Voten con los dedos: 1, 2, 3 o 4. El profe marca cuántos acertaron.","soloCurso":true},
+    {"clave":"control_curso","ancla":"alternativas","texto":"Voten con los dedos: 1 a 4. El profe marca aciertos.","soloCurso":true},
     {"clave":"control_solo","ancla":"alternativas","texto":"Elige tu respuesta. La misma pregunta vuelve al final del juego.","soloSolo":true},
     {"clave":"sinvia","ancla":"mantencion","texto":"Aquí la vía está tapada. Resuelve con números y el tren comprueba."},
-    {"clave":"falla","ancla":"cartel","texto":"El tren quedó donde cayó y te dice cuánto faltó. Reintentar es gratis."},
+    {"clave":"falla","ancla":"cartel","texto":"El tren quedó donde cayó. Reintentar es gratis."},
     {"clave":"quienpredijo","ancla":"quienpredijo","texto":"Marca las cuadrillas que anotaron bien dónde paró el tren.","soloCurso":true},
     {"clave":"serpiente","ancla":"vagones","texto":"Aquí no hay prioridad: el tren hace cada paso en orden."}
   ]

@@ -276,11 +276,11 @@ namespace Linea0.Juego
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1200, 100));
             string[,] filas =
             {
-                { "Qué enseña", "Naturales, enteros, fracciones, decimales, una primera mirada a los reales y operaciones combinadas. Matemática 1° medio, Unidad 1, OA 1." },
+                { "Qué enseña", "Naturales a reales. 1° medio, Unidad 1, OA 1." },
                 { "Cuánto dura", "Unos 25 minutos de juego en un bloque de 45." },
-                { "Cómo se juega en sala", "Un PC con proyector y 4 grupos que se turnan. El de turno suelta los boletos; en la vía tapada votan todos." },
-                { "Qué mide", "Las mismas 6 preguntas al inicio y al final, más el reporte por zona." },
-                { "Si algo se traba", "\"Saltar\" (arriba a la derecha) pasa al siguiente puzzle y \"?\" explica el actual." }
+                { "Cómo se juega en sala", "4 grupos se turnan. En la vía tapada votan todos." },
+                { "Qué mide", "6 preguntas al inicio y al final, más un reporte." },
+                { "Si algo se traba", "\"Saltar\" pasa de puzzle y \"?\" explica el actual." }
             };
             for (int i = 0; i < filas.GetLength(0); i++)
             {

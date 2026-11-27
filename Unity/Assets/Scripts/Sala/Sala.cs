@@ -216,7 +216,7 @@ namespace Linea0.Sala
                 }
                 var cuenta = UI.Texto(cuerpo, "", 90, Paleta.Error);
                 UI.Ubicar(cuenta.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 300), new Vector2(400, 110));
-                var ayuda = UI.Texto(cuerpo, "Voten con 1 a 4 dedos o con tarjetas de color · Espacio: saltar", 30, Paleta.Gris, TextAnchor.MiddleCenter, false);
+                var ayuda = UI.Texto(cuerpo, "Voten con dedos o tarjetas · Espacio: saltar", 30, Paleta.Gris, TextAnchor.MiddleCenter, false);
                 UI.Ubicar(ayuda.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 240), new Vector2(1600, 40));
                 float tt = 0, dur = g.auto ? 0.2f : 10f;
                 yield return null;
