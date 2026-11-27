@@ -5,6 +5,15 @@ Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenid
 ## Fase 3 (27 de noviembre): una sola mecánica
 **Lee esta sección primero, después la sección 13 del GDD y mira `docs/una_mecanica.png`.** Las fases 1 y 2 ya se entregaron (último release bueno: build-F4_Revision-0913). Las reglas 1 a 8 siguen valiendo. Se presenta mañana: trabaja de corrido sin preguntar.
 
+### Ronda extra (27 de noviembre, 07:30) · va antes que el plan de 2 horas
+La build de las 06:59 ya está en el Escritorio y es la de respaldo: **no la borres ni la sobrescribas**. Ahora toca dejar el juego lo mejor posible para la presentación de las 8:30. Sigue este orden, con un commit por punto. Si un cambio rompe algo, revierte ese commit y sigue con el siguiente.
+1. **Mirar la pantalla (máximo 20 min).** Corre `-auto -capturas` a 1920×1080 y a 1366×768, y abre cada captura. Arregla en el origen (anclas, pivotes, tamaños) todo lo que se vea mal en las piezas nuevas: la mano de boletos, la fila "En la vía", el contador, los mensajes "Te faltan" y "Te pasaste por", la tarjeta y la colección de boletos, y la pantalla de curso o solo. Busca texto cortado o encimado, boletos fuera de lugar y números descentrados. Anota en `AVANCE.md`, en una línea cada uno, qué arreglaste.
+2. **Pistas 1 y 3 (GDD 13.4, punto 3):** la flecha en la vía con "faltan ¾" y la mano de la guía arrastrando el boleto que falta.
+3. **Textos:** ningún texto en pantalla pasa de 12 palabras. Acorta los que se pasen sin cambiar su sentido. Agrega el test que lo revisa.
+4. **Si queda tiempo:** la Estación sin nombre jugable (GDD 13.4, punto 5). Si a las 07:50 todavía no funciona, déjala fuera y quédate con el Compás.
+
+**Corte a las 08:00, haya lo que haya:** tests, una corrida `-auto`, build y zip **con un nombre nuevo** (`Linea0_R_UnaMecanica_HHMM.zip`), copiado al Escritorio antes de las 08:10. En `AVANCE.md`, en 3 líneas: qué cambió respecto de la de las 06:59.
+
 ### Plan de 2 horas (27 de noviembre, 06:15) · manda sobre los hitos R1–R3 de abajo
 La clase es a las 8:30. Sigue este orden. Lo que no esté listo a la hora de corte se deja fuera. El resto de esta sección y el GDD 13 son la referencia de cada punto.
 
