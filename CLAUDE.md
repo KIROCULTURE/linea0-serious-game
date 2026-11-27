@@ -5,6 +5,12 @@ Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenid
 ## Fase 3 (27 de noviembre): una sola mecánica
 **Lee esta sección primero, después la sección 13 del GDD y mira `docs/una_mecanica.png`.** Las fases 1 y 2 ya se entregaron (último release bueno: build-F4_Revision-0913). Las reglas 1 a 8 siguen valiendo. Se presenta mañana: trabaja de corrido sin preguntar.
 
+### Ronda 4 (27 de noviembre, 09:15) · solo build, sin cambios de código
+El diseñador reescribió los textos de pantalla en `niveles.json` y `guias.json`: pedidos más claros, todos dentro del mundo del metro. **No toques esos textos.** También se quitó `estiloEstacion` del 2.2 (la vía ya no muestra °C).
+- `git pull`, tests (incluido el de 12 palabras), una corrida `-auto`, build y zip `Linea0_R_UnaMecanica_HHMM.zip` en el Escritorio. Máximo 10 minutos.
+- Si un test falla por un texto, acórtalo lo mínimo, sin cambiar lo que dice, y anótalo en `AVANCE.md`.
+- No borres el zip de las 08:16: es el respaldo.
+
 ### Ronda 3 (27 de noviembre, 08:05) · solo esto, rápido
 La build de las 07:56 es la buena: **no la borres**. Agrega una sola cosa: **un menú de pausa**.
 - El botón "Menú" de arriba a la izquierda aparece en **todas** las pantallas de juego, no solo en 0.1 y 0.2. La tecla Esc hace lo mismo.
