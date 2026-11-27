@@ -160,12 +160,22 @@ namespace Linea0.Vista
             lp.rectTransform.anchorMin = new Vector2(0, 1); lp.rectTransform.anchorMax = new Vector2(1, 1);
             lp.rectTransform.pivot = new Vector2(0.5f, 1); lp.rectTransform.sizeDelta = new Vector2(0, 3); lp.rectTransform.anchoredPosition = Vector2.zero;
             UI.Limpiar(capaPuzzle);
+            AltoDelPanel(AltoPanel);
             via.LimpiarTodo();
             for (int i = via.capaTren.childCount - 1; i >= 0; i--)
                 if (via.capaTren.GetChild(i) != tren.transform) Object.Destroy(via.capaTren.GetChild(i).gameObject);
             tren.gameObject.SetActive(true);
             tren.sacudida = 0;
             tren.Puertas(false);
+        }
+
+        /// <summary>Los puzzles de boletos usan un panel más alto; la vía se achica.</summary>
+        public void AltoDelPanel(float alto)
+        {
+            panel.sizeDelta = new Vector2(0, alto);
+            viaRT.offsetMin = new Vector2(0, alto);
+            capaPuzzle.offsetMin = new Vector2(0, alto);
+            Canvas.ForceUpdateCanvases();
         }
 
         /// <summary>Panel blanco centrado encima de todo (overlay).</summary>

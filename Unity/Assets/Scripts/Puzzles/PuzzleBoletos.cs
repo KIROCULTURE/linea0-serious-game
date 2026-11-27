@@ -7,167 +7,263 @@ using Linea0.Matematica;
 using Linea0.Sala;
 using Linea0.Vista;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 namespace Linea0.Puzzles
 {
-    /// <summary>Boletos: armar la ruta con la mano, Partir, apuesta, viaje con arcos. Incluye expreso, espejo, palanca y el choque de 2.1.</summary>
+    /// <summary>Boletos: se sueltan sobre la vía y el tren salta al instante. Sacar un boleto deshace su salto.</summary>
     public class PuzzleBoletos : PuzzleBase
     {
-        readonly List<int> ruta = new List<int>();
-        readonly List<bool> inv = new List<bool>();
-        bool palancaActiva;
+        const float AltoPanelBoletos = 330;
+
+        Boleto[] todos;                               // mano + ruta inicial
+        readonly List<int> ruta = new List<int>();    // índices de 'todos', en el orden en que se soltaron
         readonly List<UI.Boton> mano = new List<UI.Boton>();
-        readonly List<RectTransform> casillas = new List<RectTransform>();
-        UI.Boton partir, palanca;
-        Senal sPartir;
+        readonly Dictionary<int, UI.Boton> fichas = new Dictionary<int, UI.Boton>();
+        RectTransform filaVia, filaMano;
+        Text contador, mensaje;
+        int accionPoner = -1, accionSacar = -1;
+        int sacados;                                  // boletos propios sacados (llegada limpia)
+        int brilla = -1;
+        bool ocupado, yaFallo, avisoPaso;
+        RectTransform fantasma;
+
+        Racional Meta => P.Meta.Valor;
+        int Base => P.mano == null ? 0 : P.mano.Length;
 
         public static Color ColorBoleto(Boleto b, bool dec)
         {
             if (b.operacion == "espejo") return Paleta.Enteros;
-            var v = b.Valor;
+            var v = b.operacion == "viaje" ? b.Aplicar(Racional.Cero) : b.Valor;
             if (b.operacion == "resta") v = -v;
             return ColorNumero(v, dec);
         }
 
-        public static string EtiquetaInvertida(Boleto b) => Racional.Menos + "(" + b.Etiqueta() + ")";
+        Racional Donde()
+        {
+            var p = P.Inicio;
+            foreach (int i in ruta) p = todos[i].Aplicar(p);
+            return p;
+        }
+
+        int Usados(int i) => ruta.Count(x => x == i);
+        int Quiere(int i) => P.solucion.Count(x => x == i);
+        int Disponibles(int i) => (i < Base ? todos[i].Copias : 1) - Usados(i);
+        bool Cabe(int i) => ruta.Contains(i) || ruta.Distinct().Count() < P.MaxDistintos;
 
         public override IEnumerator Jugar()
         {
+            Pa.AltoDelPanel(AltoPanelBoletos);
+            todos = P.Todos;
+            for (int i = Base; i < todos.Length; i++) ruta.Add(i);
             PrepararVia();
             Pedido();
             ArmarPanel();
-            bool choque = P.guion == "choque" && !G.tunelAbierto;
-            while (true)
+            T.Poner(Donde());
+            DibujarArcos(ruta.Count);
+            Refrescar();
+            G.Captura(P.id + "_ruta");
+            Lanzar(Guia.Pasos(G, P.id, AccionGuia));
+
+            float espera = 0, quieto = 0;
+            while (Donde() != Meta)
             {
-                sPartir = new Senal();
-                Refrescar();
-                G.Captura(P.id + "_ruta");
-                if (intento == 0 && fallas == 0) yield return Guia.Pasos(G, P.id, AccionGuia);
-                if (G.auto) AutoRuta();
-                yield return sPartir.Esperar();
-                partir.Activo = false;
-                for (int i = 0; i < mano.Count; i++) { mano[i].Activo = false; UI.Atenuar(mano[i], ColorBoleto(P.mano[i], Dec), true); }
-                if (palanca != null) palanca.Activo = false;
-
-                if (choque)
+                Latir();
+                if (accionPoner >= 0)
                 {
-                    yield return Choque();
-                    choque = false;
-                    Reiniciar();
-                    continue;
+                    int k = accionPoner; accionPoner = -1;
+                    yield return Soltar(k);
                 }
-
-                yield return Linea0.Sala.ApuestaAnden.Correr(G);
-                string cuenta = UI.M(Num(P.Inicio));
-                var pos = P.Inicio;
-                bool estrello = false;
-                for (int k = 0; k < ruta.Count; k++)
+                else if (accionSacar >= 0)
                 {
-                    var b = P.mano[ruta[k]];
-                    bool iv = inv[k];
-                    if ((b.operacion == "mult" || b.operacion == "div" || b.operacion == "espejo") && k > 0) cuenta = "(" + cuenta + ")";
-                    cuenta += b.Cuenta(iv);
-                    var nueva = b.Aplicar(pos, iv);
-                    yield return Viajar(b, iv, pos, nueva, r => estrello = r);
-                    if (estrello) { pos = Racional.Cero; break; }
-                    pos = nueva;
+                    int k = accionSacar; accionSacar = -1;
+                    yield return Sacar(k);
                 }
-                string hiciste = "Hiciste " + cuenta + " = " + UI.M(Num(estrello ? P.mano[ruta[0]].Aplicar(P.Inicio, inv[0]) : pos)) + ". El destino era " + MetaTexto + ".";
-                if (estrello) hiciste = "Hiciste " + cuenta + ". La topera no deja pasar del cero.";
-                bool ok = !estrello && P.Meta.EsRacional && pos == P.Meta.Valor;
-                if (ok) yield return Llegada(); else Silueta();
-                yield return Resultado(ok, hiciste);
-                if (ok) yield break;
-                Reiniciar();
+                else if (G.auto && !Guia.EnPantalla)
+                {
+                    espera += Time.deltaTime;
+                    if (espera > 0.25f) { espera = 0; PasoAutomatico(); }
+                }
+                quieto += Time.deltaTime;
+                if (quieto > 20 && Pa.pista != null)
+                    Pa.pista.fondo.color = Mathf.Repeat(Time.time, 0.8f) < 0.4f ? Paleta.Sol : Color.white;
+                yield return null;
             }
+
+            ocupado = true;
+            brilla = -1;
+            Refrescar();
+            Borrar();
+            while (Guia.EnPantalla) yield return null;
+            yield return Llegada();
+            yield return Guia.Pasos(G, P.id, a => a == "contador" ? ((System.Func<bool>, System.Action)?)(null, null) : null);
+            yield return Cierre();
+        }
+
+        /// <summary>Llegada limpia (sin sacar boletos) y sin pista: 2 puntos; cualquier otra llegada: 1.</summary>
+        IEnumerator Cierre()
+        {
+            bool limpia = sacados == 0;
+            intento++; R.intentos++;
+            R.logrado = true;
+            R.primerIntento = limpia && R.pistas == 0;
+            string extra = "";
+            if (!P.sinPuntos)
+            {
+                if (G.S.conCuadrillas)
+                {
+                    int pts = limpia && R.pistas == 0 ? 2 : 1;
+                    G.S.Sumar(G.S.turno, pts);
+                    Marcador.Refrescar(Pa, G.S);
+                    extra = "+" + pts + " para " + Paleta.Letras[G.S.turno];
+                }
+                else if (limpia) extra = "★ Llegada limpia";
+            }
+            G.fallasPuzzle = 0;
+            yield return Cartel(true, UI.M(P.cuentaEscrita), P.fraseNombre, extra, "Seguir");
         }
 
         /// <summary>Qué acción espera cada objetivo de la guía y cómo la hace la prueba automática.</summary>
         (System.Func<bool>, System.Action)? AccionGuia(string ancla)
         {
             if (ancla == "destino") return (null, null);
-            if (ancla == "ruta") return (() => ruta.Count == P.casillas, () => { foreach (int k in P.solucion) AMano(k); });
-            if (ancla == "partir") return (() => sPartir.listo, () => sPartir.Dar());
-            if (ancla == "palanca") return (() => palancaActiva, () => { palancaActiva = true; Refrescar(); });
             if (ancla.StartsWith("boleto:"))
             {
                 int k = int.Parse(ancla.Substring(7));
-                return (() => ruta.Contains(k), () => AMano(k));
+                return (() => ruta.Contains(k), () => accionPoner = k);
+            }
+            if (ancla.StartsWith("via:"))
+            {
+                int k = int.Parse(ancla.Substring(4));
+                return (() => !ruta.Contains(k), () => accionSacar = k);
             }
             return null;
         }
 
-        void AutoRuta()
+        /// <summary>Prueba automática: se acerca a la solución de a un boleto. Con -fallar primero mete uno que sobra.</summary>
+        void PasoAutomatico()
         {
-            ruta.Clear(); inv.Clear();
-            int malo = System.Array.FindIndex(P.mano, b => System.Array.IndexOf(P.solucion, System.Array.IndexOf(P.mano, b)) < 0);
-            if (AutoFalla && malo >= 0) { ruta.Add(malo); inv.Add(false); sPartir.Dar(); return; }
-            if (AutoFalla && P.palanca) { ruta.Add(P.solucion[0]); inv.Add(false); sPartir.Dar(); return; }
-            for (int k = 0; k < P.solucion.Length; k++) { ruta.Add(P.solucion[k]); inv.Add(P.invertidos != null && P.invertidos.Contains(k)); }
-            sPartir.Dar();
+            if (G.fallar && !yaFallo)
+            {
+                yaFallo = true;
+                for (int i = 0; i < Base; i++)
+                    if (Quiere(i) == 0 && Disponibles(i) > 0 && Cabe(i)) { accionPoner = i; return; }
+            }
+            for (int k = ruta.Count - 1; k >= 0; k--)
+                if (Usados(ruta[k]) > Quiere(ruta[k])) { accionSacar = ruta[k]; return; }
+            foreach (int i in P.solucion)
+                if (Usados(i) < Quiere(i)) { accionPoner = i; return; }
         }
 
-        void Reiniciar()
+        // ------------------------------------------------------------------ movimiento
+
+        List<(Racional a, Racional b, string et)> Saltos(Boleto b, Racional desde)
+        {
+            var l = new List<(Racional a, Racional b, string et)>();
+            var p = desde;
+            string Signo(Racional v) => (v.Signo < 0 ? "" : "+") + UI.M(Num(v));
+            if (b.operacion == "expreso")
+                for (int i = 0; i < b.repeticiones; i++) { l.Add((p, p + b.Valor, Signo(b.Valor))); p += b.Valor; }
+            else if (b.operacion == "viaje")
+                for (int i = 0; i < b.repeticiones; i++)
+                    foreach (var s in b.pasos) { var v = Racional.Parse(s); l.Add((p, p + v, Signo(v))); p += v; }
+            else l.Add((desde, b.Aplicar(desde), b.Etiqueta()));
+            return l;
+        }
+
+        Via.Arco Arco(Racional a, Racional b, string et, Color c, bool conTexto)
+        {
+            bool cabe = Mathf.Abs(V.X(b.ToDouble()) - V.X(a.ToDouble())) >= 80;
+            return V.CrearArco(a.ToDouble(), b.ToDouble(), cabe || conTexto ? et : "", c, 130);
+        }
+
+        /// <summary>Redibuja los arcos de los primeros n boletos de la ruta.</summary>
+        void DibujarArcos(int n)
         {
             V.LimpiarArcos();
-            QuitarSiluetas();
-            T.Puertas(false);
-            V.destinoIluminado = false;
-            V.Redibujar();
-            T.Poner(P.Inicio);
-            foreach (var b in mano) b.Activo = true;
-            if (palanca != null) palanca.Activo = true;
+            var p = P.Inicio;
+            for (int k = 0; k < n; k++)
+            {
+                var b = todos[ruta[k]];
+                var saltos = Saltos(b, p);
+                for (int j = 0; j < saltos.Count; j++)
+                    Arco(saltos[j].a, saltos[j].b, saltos[j].et, ColorBoleto(b, Dec), k == n - 1 && j == saltos.Count - 1).Progreso(1);
+                p = b.Aplicar(p);
+            }
         }
 
-        /// <summary>Un boleto: arco(s) y movimiento. Si no hay túnel y pasa del cero, choca.</summary>
-        IEnumerator Viajar(Boleto b, bool iv, Racional desde, Racional hasta, System.Action<bool> estrellado)
+        IEnumerator Soltar(int i)
         {
-            Color col = ColorBoleto(b, Dec);
-            if (iv) col = Paleta.Racionales;
-            if (b.operacion == "espejo")
+            if (i >= todos.Length || Disponibles(i) <= 0) yield break;
+            if (!Cabe(i))
             {
-                yield return V.Incluir(hasta.ToDouble());
-                var a = V.CrearArco(desde.ToDouble(), hasta.ToDouble(), b.Etiqueta(), col, 130);
-                yield return T.Espejo(hasta, a.Progreso);
+                Avisar(P.MaxDistintos == 1 ? "Solo un tipo de boleto. Saca el otro." : "Máximo " + P.MaxDistintos + " boletos distintos.", Paleta.Error);
                 yield break;
             }
-            var saltos = new List<(Racional, Racional, string)>();
-            if (b.operacion == "expreso")
+            ocupado = true;
+            brilla = -1;
+            var boleto = todos[i];
+            var saltos = Saltos(boleto, Donde());
+            foreach (var s in saltos)
             {
-                var paso = iv ? -b.Valor : b.Valor;
-                var p = desde;
-                string v = UI.M(b.valor);
-                for (int i = 0; i < b.repeticiones; i++) { saltos.Add((p, p + paso, (iv ? Racional.Menos.ToString() : (paso.Signo < 0 ? "" : "+")) + v)); p += paso; }
-            }
-            else saltos.Add((desde, hasta, iv ? EtiquetaInvertida(b) : b.Etiqueta()));
-
-            foreach (var (a0, a1, et) in saltos)
-            {
-                yield return V.Incluir(a1.ToDouble());
-                if (!V.tunel && a1.Signo < 0)
+                if (!V.tunel && s.b.Signo < 0)
                 {
-                    // retrocede hasta el cero y choca con la topera
-                    var arco = V.CrearArco(a0.ToDouble(), 0, et, col, 130);
+                    // choca con el muro del cero; el boleto no entra
+                    var antes = Donde();
+                    var arco = V.CrearArco(s.a.ToDouble(), 0, s.et, ColorBoleto(boleto, Dec), 130);
                     yield return T.Mover(Racional.Cero, -1, arco.Progreso);
                     yield return T.Choque();
-                    estrellado(true);
+                    if (P.guion == "choque" && !G.tunelAbierto) yield return AbrirTunel();
+                    DibujarArcos(ruta.Count);
+                    yield return T.Mover(antes);
+                    ocupado = false;
                     yield break;
                 }
-                var ar = V.CrearArco(a0.ToDouble(), a1.ToDouble(), et, col, 130);
-                yield return T.Mover(a1, -1, ar.Progreso);
+            }
+            yield return V.Incluir(saltos.Min(s => s.b.ToDouble()));
+            yield return V.Incluir(saltos.Max(s => s.b.ToDouble()));
+            DibujarArcos(ruta.Count);
+            ruta.Add(i);
+            Refrescar();
+            float dur = saltos.Count > 4 ? 0.3f : saltos.Count > 1 ? 0.45f : -1;
+            foreach (var s in saltos)
+            {
+                var a = Arco(s.a, s.b, s.et, ColorBoleto(boleto, Dec), true);
+                yield return T.Mover(s.b, dur, a.Progreso);
+            }
+            DibujarArcos(ruta.Count);
+            ocupado = false;
+
+            if (P.id == "0.2" && !avisoPaso && Pasado())
+            {
+                avisoPaso = true;
+                int previos = sacados;
+                Lanzar(Guia.Paso(G, P.id, 0, () => sacados > previos, () => accionSacar = ruta[ruta.Count - 1]));
             }
         }
 
-        /// <summary>2.1: el tren choca con la topera, la topera se agrieta y al hacer clic se abre el túnel.</summary>
-        IEnumerator Choque()
+        IEnumerator Sacar(int i)
         {
-            var b = P.mano[ruta[0]];
-            var arco = V.CrearArco(P.Inicio.ToDouble(), 0, b.Etiqueta(), ColorBoleto(b, Dec), 130);
-            yield return T.Mover(Racional.Cero, -1, arco.Progreso);
-            yield return T.Choque();
+            int k = ruta.LastIndexOf(i);
+            if (k < 0) yield break;
+            ocupado = true;
+            brilla = -1;
+            ruta.RemoveAt(k);
+            if (i < Base) sacados++;
+            Refrescar();
+            var p = Donde();
+            yield return V.Incluir(p.ToDouble());
+            DibujarArcos(ruta.Count);
+            yield return T.Mover(p);
+            ocupado = false;
+        }
+
+        /// <summary>2.1: el muro del cero se agrieta y al tocarlo se abre el túnel.</summary>
+        IEnumerator AbrirTunel()
+        {
             Central(P.lineasGuion[0]);
-            yield return Ease.Pausa(G.auto ? 0.2f : 2.2f);
+            yield return Ease.Pausa(G.auto ? 0.2f : 1.6f);
             V.toperaAgrietada = true;
             V.Redibujar();
             Central(P.lineasGuion[1]);
@@ -181,6 +277,7 @@ namespace Linea0.Puzzles
             }
             else s.Dar();
             Anclas.Poner("topera", () => V.toperaRT != null ? Anclas.Esquinas(V.toperaRT) : null);
+            while (Guia.EnPantalla) yield return null;
             yield return Guia.Pasos(G, P.id, a => a == "topera" ? ((System.Func<bool>, System.Action)?)(() => s.listo, () => s.Dar()) : null);
             G.Captura(P.id + "_topera");
             if (G.auto) s.Dar();
@@ -199,40 +296,83 @@ namespace Linea0.Puzzles
             Pedido();
         }
 
+        // ------------------------------------------------------------------ pistas
+
+        /// <summary>Brilla el boleto que sobra en la vía o el que falta de la solución.</summary>
+        public override bool PistaVisual()
+        {
+            if (todos == null) return false;
+            brilla = -1;
+            for (int k = ruta.Count - 1; k >= 0 && brilla < 0; k--)
+                if (Usados(ruta[k]) > Quiere(ruta[k])) brilla = ruta[k];
+            if (brilla < 0)
+                foreach (int i in P.solucion)
+                    if (Usados(i) < Quiere(i)) { brilla = i; break; }
+            return true;
+        }
+
+        void Latir()
+        {
+            if (brilla < 0) return;
+            float onda = Mathf.Abs(Mathf.Sin(Time.time * 5));
+            UI.Boton b = null;
+            if (Usados(brilla) > Quiere(brilla)) fichas.TryGetValue(brilla, out b);
+            else if (brilla < mano.Count) b = mano[brilla];
+            if (b == null) return;
+            b.rt.localScale = Vector3.one * (1 + 0.09f * onda);
+            b.fondo.color = Color.Lerp(ColorBoleto(todos[brilla], Dec), Paleta.Sol, onda);
+        }
+
         // ------------------------------------------------------------------ panel
+
+        RectTransform Fila(string nombre, float y, float alto)
+        {
+            var r = UI.Nodo(Pa.panel, nombre);
+            r.anchorMin = new Vector2(0, 1); r.anchorMax = new Vector2(1, 1);
+            r.pivot = new Vector2(0.5f, 1);
+            r.anchoredPosition = new Vector2(0, y); r.sizeDelta = new Vector2(0, alto);
+            return r;
+        }
+
+        void Rotulo(RectTransform fila, string s)
+        {
+            var t = UI.Texto(fila, s, 26, Paleta.Via, TextAnchor.MiddleLeft);
+            UI.Ubicar(t.rectTransform, new Vector2(0, 0.5f), new Vector2(40, 0), new Vector2(190, 40), new Vector2(0, 0.5f));
+        }
 
         void ArmarPanel()
         {
-            EtiquetaPanel("TU RUTA", 40);
-            for (int i = 0; i < P.casillas; i++)
-            {
-                var c = UI.CajaConBorde(Pa.panel, "Casilla", Paleta.GrisClaro, Paleta.Borde, 4);
-                UI.Ubicar(c.rectTransform, new Vector2(0, 0.5f), new Vector2(40 + i * 250, -16), new Vector2(236, 120), new Vector2(0, 0.5f));
-                casillas.Add(c.rectTransform);
-            }
-            float x0 = 40 + P.casillas * 250 + 60;
-            float xm = x0;
-            Etiqueta(Pa.panel, "BOLETOS", 26, Paleta.Via, new Vector2(0, 1), new Vector2(x0, -28), new Vector2(400, 34)).GetComponent<Text>().alignment = TextAnchor.MiddleLeft;
-            for (int i = 0; i < P.mano.Length; i++)
+            var arriba = Fila("EnLaVia", -14, 92);
+            Rotulo(arriba, "EN LA VÍA");
+            filaVia = UI.Llenar(UI.Nodo(arriba, "Fichas"), 240, 0, 0, 0);
+            var medio = Fila("Contador", -112, 76);
+            contador = UI.Texto(medio, "", 54, Paleta.Texto, TextAnchor.MiddleLeft);
+            UI.Llenar(contador.rectTransform, 240, 620, 0, 0);
+            mensaje = UI.Texto(medio, "", 40, Paleta.Error, TextAnchor.MiddleRight);
+            UI.Llenar(mensaje.rectTransform, 1320, 40, 0, 0);
+            filaMano = Fila("Mano", -204, 112);
+            Rotulo(filaMano, "BOLETOS");
+
+            float x = 240;
+            for (int i = 0; i < todos.Length; i++)
             {
                 int k = i;
-                var b = P.mano[i];
-                var bt = Boleto(Pa.panel, b.Etiqueta(), ColorBoleto(b, Dec), () => AMano(k));
-                float w = Mathf.Clamp(b.Etiqueta().Length * 26 + 60, 200, 330); // el texto se achica solo
-                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(xm, -16), new Vector2(w, 110), new Vector2(0, 0.5f));
-                xm += w + 24;
+                var b = todos[i];
+                var bt = Boleto(filaMano, b.Etiqueta(), ColorBoleto(b, Dec), () => Pedir(k));
+                float w = Mathf.Clamp(b.Etiqueta().Length * 26 + 130, 220, 460);
+                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x + w / 2, 0), new Vector2(w, 100));
+                x += w + 24;
                 mano.Add(bt);
+                var a = bt.rt.gameObject.AddComponent<Arrastre>();
+                a.alArrastrar = e => Arrastrar(bt.rt, b, e);
+                a.alSoltar = e => { Borrar(); if (SobreLaVia(e)) Pedir(k); };
+                Anclas.Poner("boleto:" + i, bt.rt);
+                Anclas.Poner("via:" + i, () => fichas.TryGetValue(k, out var f) && f.rt != null ? Anclas.Esquinas(f.rt) : null);
             }
-            if (P.palanca)
-            {
-                palanca = UI.BotonContorno(Pa.panel, "Palanca: Restar", 34, () => { palancaActiva = !palancaActiva; Refrescar(); });
-                UI.Ubicar(palanca.rt, new Vector2(1, 0.5f), new Vector2(-430, -16), new Vector2(330, 110), new Vector2(1, 0.5f));
-            }
-            partir = BotonPrincipal("Partir", () => { if (ruta.Count > 0) sPartir?.Dar(); });
-            for (int i = 0; i < mano.Count; i++) Anclas.Poner("boleto:" + i, mano[i].rt);
-            Anclas.Poner("ruta", casillas.ToArray());
-            Anclas.Poner("partir", partir.rt);
-            if (palanca != null) Anclas.Poner("palanca", palanca.rt);
+            // destino del gesto de arrastrar: la vía, sobre el tren
+            Anclas.Poner("boleto:0:fin", () => V.Esquinas(V.X(T.x), Via.YVia + 40, 200, 140));
+            Anclas.Poner("contador", medio);
+            Anclas.Poner("ultimo", () => ruta.Count > 0 && fichas.TryGetValue(ruta[ruta.Count - 1], out var f) && f.rt != null ? Anclas.Esquinas(f.rt) : null);
         }
 
         public static UI.Boton Boleto(Transform padre, string texto, Color c, UnityEngine.Events.UnityAction a)
@@ -240,7 +380,7 @@ namespace Linea0.Puzzles
             var bt = UI.CrearBoton(padre, texto, 50, c, a);
             bt.fondo.sprite = UI.Cuadrado; bt.fondo.type = Image.Type.Simple;
             // línea punteada del talón
-            for (int y = -40; y <= 40; y += 16)
+            for (int y = -32; y <= 32; y += 16)
             {
                 var d = UI.Caja(bt.rt, "Talon", Paleta.ConAlfa(Paleta.TextoSobre(c), 0.5f)); d.raycastTarget = false;
                 UI.Ubicar(d.rectTransform, new Vector2(0, 0.5f), new Vector2(28, y), new Vector2(4, 9));
@@ -249,44 +389,106 @@ namespace Linea0.Puzzles
             return bt;
         }
 
-        void AMano(int k)
+        void Pedir(int i)
         {
-            if (ruta.Contains(k) || ruta.Count >= P.casillas) return;
-            ruta.Add(k);
-            inv.Add(palancaActiva && P.mano[k].Invertible);
-            palancaActiva = false;
-            Refrescar();
+            if (ocupado || accionPoner >= 0 || accionSacar >= 0 || Disponibles(i) <= 0) return;
+            accionPoner = i;
+        }
+
+        void PedirSacar(int i)
+        {
+            if (ocupado || accionPoner >= 0 || accionSacar >= 0) return;
+            accionSacar = i;
+        }
+
+        void Arrastrar(RectTransform origen, Boleto b, PointerEventData e)
+        {
+            if (fantasma == null)
+            {
+                var g = Boleto(Pa.overlay, b.Etiqueta(), ColorBoleto(b, Dec), null);
+                foreach (var gr in g.rt.GetComponentsInChildren<Graphic>()) gr.raycastTarget = false;
+                fantasma = g.rt;
+                UI.Ubicar(fantasma, new Vector2(0.5f, 0.5f), Vector2.zero, origen.rect.size);
+            }
+            RectTransformUtility.ScreenPointToWorldPointInRectangle(Pa.overlay, e.position, e.pressEventCamera, out var w);
+            fantasma.position = w;
+        }
+
+        void Borrar()
+        {
+            if (fantasma != null) Object.Destroy(fantasma.gameObject);
+            fantasma = null;
+        }
+
+        bool SobreLaVia(PointerEventData e) => RectTransformUtility.RectangleContainsScreenPoint(Pa.viaRT, e.position, e.pressEventCamera);
+
+        void Avisar(string s, Color c) { mensaje.text = s; mensaje.color = c; }
+
+        bool Pasado()
+        {
+            int sentido = P.Meta.Valor.ToDouble() >= P.Inicio.ToDouble() ? 1 : -1;
+            return (Meta - Donde()).Signo * sentido < 0;
+        }
+
+        /// <summary>"0 + 3 × 1/4": los saltos iguales se agrupan.</summary>
+        string Cuenta()
+        {
+            string s = UI.M(Num(P.Inicio));
+            foreach (var g in ruta.GroupBy(x => x))
+            {
+                var b = todos[g.Key];
+                int n = g.Count();
+                if (n == 1) s += b.Cuenta(false);
+                else if (b.operacion == "suma")
+                {
+                    bool neg = b.Valor.Signo < 0;
+                    var abs = neg ? -b.Valor : b.Valor;
+                    s += (neg ? " " + Racional.Menos + " " : " + ") + n + (abs == Racional.Parse("1") ? "" : " × " + UI.M(Num(abs)));
+                }
+                else for (int k = 0; k < n; k++) s += b.Cuenta(false);
+            }
+            return s;
         }
 
         void Refrescar()
         {
             for (int i = 0; i < mano.Count; i++)
             {
-                bool usado = ruta.Contains(i);
-                UI.Atenuar(mano[i], ColorBoleto(P.mano[i], Dec), usado);
+                var b = todos[i];
+                int quedan = Disponibles(i);
+                mano[i].rt.gameObject.SetActive(i < Base || quedan > 0);
+                mano[i].rt.localScale = Vector3.one;
+                mano[i].texto.supportRichText = true;
+                mano[i].texto.text = b.Etiqueta() + (i < Base && b.Copias > 1 ? "   <size=30>×" + quedan + "</size>" : "");
+                UI.Atenuar(mano[i], ColorBoleto(b, Dec), quedan <= 0);
             }
-            foreach (var c in casillas) for (int j = c.childCount - 1; j >= 1; j--) Object.Destroy(c.GetChild(j).gameObject);
-            for (int k = 0; k < ruta.Count; k++)
+            UI.Limpiar(filaVia);
+            fichas.Clear();
+            float x = 0;
+            foreach (var g in ruta.GroupBy(v => v))
             {
-                int pos = k;
-                var b = P.mano[ruta[k]];
-                var bt = Boleto(casillas[k], inv[k] ? EtiquetaInvertida(b) : b.Etiqueta(), inv[k] ? Paleta.Racionales : ColorBoleto(b, Dec), () => Quitar(pos));
-                UI.Llenar(bt.rt, 10, 10, 8, 8);
+                int i = g.Key;
+                var b = todos[i];
+                string t = b.Etiqueta() + (g.Count() > 1 ? "  ×" + g.Count() : "");
+                var bt = Boleto(filaVia, t, ColorBoleto(b, Dec), () => PedirSacar(i));
+                float w = Mathf.Clamp(t.Length * 24 + 120, 190, 440);
+                UI.Ubicar(bt.rt, new Vector2(0, 0.5f), new Vector2(x + w / 2, 0), new Vector2(w, 84));
+                x += w + 18;
+                fichas[i] = bt;
+                var a = bt.rt.gameObject.AddComponent<Arrastre>();
+                a.alArrastrar = e => Arrastrar(bt.rt, b, e);
+                a.alSoltar = e => { Borrar(); if (!SobreLaVia(e)) PedirSacar(i); };
             }
-            if (palanca != null)
+            var pos = Donde();
+            contador.text = Cuenta() + (ruta.Count > 0 ? " = " + UI.M(Num(pos)) : "");
+            if (pos == Meta) Avisar("¡Llegaste!", Paleta.Racionales);
+            else if (ruta.Count == 0) Avisar("", Paleta.Via);
+            else
             {
-                palanca.fondo.color = palancaActiva ? Paleta.Racionales : Color.white;
-                palanca.texto.color = palancaActiva ? Color.white : Paleta.Texto;
-                palanca.texto.text = palancaActiva ? "Restar: ACTIVA" : "Palanca: Restar";
+                var d = Meta - pos;
+                if (d.Signo < 0) d = -d;
+                Avisar((Pasado() ? "Te pasaste por " : "Te faltan ") + UI.M(Num(d)), Pasado() ? Paleta.Error : Paleta.Via);
             }
-            partir.Activo = ruta.Count > 0;
-        }
-
-        void Quitar(int pos)
-        {
-            if (sPartir == null || sPartir.listo || pos >= ruta.Count) return;
-            ruta.RemoveAt(pos); inv.RemoveAt(pos);
-            Refrescar();
         }
     }
 }

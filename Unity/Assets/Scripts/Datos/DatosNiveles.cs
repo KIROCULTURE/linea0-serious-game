@@ -23,6 +23,8 @@ namespace Linea0.Datos
         public string color;
         public string hora;
         public string anuncio;
+        public string boletoNuevo;
+        public string boletoNuevoTexto;
     }
 
     [Serializable]
@@ -30,7 +32,11 @@ namespace Linea0.Datos
     {
         public string operacion;   // suma, resta, mult, div, expreso, espejo
         public string valor;       // racional en texto
-        public int repeticiones;   // solo expreso
+        public int repeticiones;   // expreso y viaje
+        public int copias;         // cuántas veces se puede soltar (0 = una)
+        public string[] pasos;     // solo viaje
+
+        public int Copias => copias > 0 ? copias : 1;
 
         public Racional Valor => string.IsNullOrEmpty(valor) ? Racional.Cero : Racional.Parse(valor);
 
@@ -45,6 +51,9 @@ namespace Linea0.Datos
                 case "div": return p / Valor;
                 case "expreso": return invertido ? p - repeticiones * Valor : p + repeticiones * Valor;
                 case "espejo": return -p;
+                case "viaje":
+                    foreach (var s in pasos) p += repeticiones * Racional.Parse(s);
+                    return p;
             }
             throw new ArgumentException("Operación desconocida: " + operacion);
         }
@@ -65,9 +74,12 @@ namespace Linea0.Datos
                 case "div": return ": " + v;
                 case "expreso": return repeticiones + " saltos de " + (Valor.Signo < 0 ? "(" + v + ")" : v);
                 case "espejo": return "× (" + Racional.Menos + "1)";
+                case "viaje": return repeticiones + " viajes de (" + Viaje() + ")";
             }
             return v;
         }
+
+        string Viaje() => Bonito(string.Join(" + ", pasos));
 
         /// <summary>Trozo de cuenta escrita: " + 3", " − 5", " − (−3)", " + 3 × 4", " × (−1)".</summary>
         public string Cuenta(bool invertido)
@@ -88,6 +100,7 @@ namespace Linea0.Datos
                     string s = repeticiones + " × " + (neg ? "(" + v + ")" : v);
                     return (invertido ? " " + Racional.Menos + " " : " + ") + s;
                 case "espejo": return " × (" + Racional.Menos + "1)";
+                case "viaje": return " + (" + Viaje() + ") × " + repeticiones;
             }
             return "";
         }
@@ -106,6 +119,8 @@ namespace Linea0.Datos
         public string meta;
         public string letreroMeta;
         public Boleto[] mano;
+        public Boleto[] rutaInicial; // boletos que ya están en la vía
+        public Boleto[] manoChoque;  // mano antes del boleto nuevo
         public int casillas;
         public string[] rangoVia;
         public int subdivision;
@@ -140,6 +155,21 @@ namespace Linea0.Datos
         public string[] cartas;
         public string[] regiones;
         public string comprobacion;
+
+        /// <summary>Mano seguida de los boletos que parten en la vía. La solución indexa esta lista.</summary>
+        public Boleto[] Todos
+        {
+            get
+            {
+                var l = new System.Collections.Generic.List<Boleto>();
+                if (mano != null) l.AddRange(mano);
+                if (rutaInicial != null) l.AddRange(rutaInicial);
+                return l.ToArray();
+            }
+        }
+
+        /// <summary>Máximo de boletos distintos en la vía.</summary>
+        public int MaxDistintos => casillas > 0 ? casillas : Todos.Length;
 
         public TipoPuzzle Tipo => (TipoPuzzle)Enum.Parse(typeof(TipoPuzzle), tipo);
         public Racional Inicio => string.IsNullOrEmpty(inicio) ? Racional.Cero : Racional.Parse(inicio);

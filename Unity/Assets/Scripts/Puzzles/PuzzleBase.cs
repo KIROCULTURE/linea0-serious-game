@@ -24,6 +24,9 @@ namespace Linea0.Puzzles
 
         public abstract IEnumerator Jugar();
 
+        /// <summary>Pista dibujada. Devuelve false si el puzzle usa las pistas de texto.</summary>
+        public virtual bool PistaVisual() => false;
+
         /// <summary>Corrutinas lanzadas desde clics; se detienen si el puzzle se salta.</summary>
         public readonly List<Coroutine> extras = new List<Coroutine>();
         protected void Lanzar(IEnumerator e) => extras.Add(G.StartCoroutine(e));

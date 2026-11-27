@@ -153,8 +153,8 @@ namespace Linea0.Juego
             if (auto) { yield return null; yield return null; Destroy(raiz.gameObject); yield return ParaElProfe(false); elegido = soloElegido ? "solo" : "curso"; }
             while (elegido == null) yield return null;
             if (raiz != null) Destroy(raiz.gameObject);
-            if (elegido == "curso") { soloElegido = false; yield return ComoJugar(); yield return Partida(Enumerable.Range(0, 7).ToList(), true, false); }
-            else if (elegido == "solo") { soloElegido = true; yield return Partida(Enumerable.Range(0, 7).ToList(), true, false); }
+            if (elegido == "curso") { soloElegido = false; yield return ComoJugar(); yield return Partida(Enumerable.Range(0, CargadorNiveles.Datos.zonas.Length).ToList(), true, false); }
+            else if (elegido == "solo") { soloElegido = true; yield return Partida(Enumerable.Range(0, CargadorNiveles.Datos.zonas.Length).ToList(), true, false); }
             else if (elegido == "profe") yield return ParaElProfe();
             else if (elegido == "zona") yield return ElegirZona();
             else if (elegido == "opciones") yield return MenuOpciones();
@@ -255,7 +255,7 @@ namespace Linea0.Juego
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(1000, 110));
             int elegida = -1; bool volver = false; bool refuerzo = false;
             UI.Boton bR = null;
-            for (int z = 0; z < 7; z++)
+            for (int z = 0; z < CargadorNiveles.Datos.zonas.Length; z++)
             {
                 int zz = z;
                 var zona = CargadorNiveles.Zona(z);
@@ -363,7 +363,7 @@ namespace Linea0.Juego
             P.LimpiarPuzzle();
             P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora);
             Marcador.Refrescar(P, S);
-            MostrarPrioridad(z == 6);
+            MostrarPrioridad(z == 5);
             P.Dialogo("Central", zona.anuncio, Color.white);
             P.via.zona = z;
             P.via.tunel = z >= 3 || (z == 2 && tunelAbierto);
@@ -471,7 +471,7 @@ namespace Linea0.Juego
 
         static readonly Dictionary<TipoPuzzle, string> ComoSeUsa = new Dictionary<TipoPuzzle, string>
         {
-            { TipoPuzzle.Boletos, "Pon boletos en la ruta y presiona Partir. Cada boleto mueve el tren." },
+            { TipoPuzzle.Boletos, "Arrastra un boleto a la vía. Para volver, sácalo." },
             { TipoPuzzle.Contar, "Toca a cada pasajero. El número que aparece es cuántos van." },
             { TipoPuzzle.Repartir, "Toca los pasajeros: suben por turno a cada vagón." },
             { TipoPuzzle.Divisor, "Elige en cuántas partes iguales se corta el tramo y cuántas avanza el tren. Después frena." },
@@ -524,7 +524,9 @@ namespace Linea0.Juego
 
         void Pista()
         {
-            if (actual == null || actual.P.pistas == null || actual.P.pistas.Length == 0) return;
+            if (actual == null) return;
+            if (actual.PistaVisual()) { actual.R.pistas++; return; }
+            if (actual.P.pistas == null || actual.P.pistas.Length == 0) return;
             pistaNivel = Mathf.Min(pistaNivel + 1, actual.P.pistas.Length);
             actual.R.pistas = Mathf.Max(actual.R.pistas, pistaNivel);
             P.Dialogo("Central", "Pista " + pistaNivel + ": " + actual.P.pistas[pistaNivel - 1], Color.white);
@@ -660,7 +662,7 @@ namespace Linea0.Juego
             UI.Ubicar(der, new Vector2(1, 1), new Vector2(-60, -130), new Vector2(880, 560), new Vector2(1, 1));
             Linea(der, "Zona    1er intento    Pistas    Refuerzo", 0, 34, Paleta.Via);
             int fila = 1;
-            for (int z = 0; z <= 6; z++)
+            for (int z = 0; z < CargadorNiveles.Datos.zonas.Length; z++)
             {
                 var regs = S.registros.Where(r => r.zona == z).ToList();
                 if (regs.Count == 0) continue;

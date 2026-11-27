@@ -197,7 +197,8 @@ namespace Linea0.Vista
                     {
                         double p = v + j * paso;
                         if (p < min || p > max) continue;
-                        Rect(capaVia, "Division", colorSubdivision, X(p), YVia + 6, 8, 40);
+                        bool fina = subdivision > 20 && j % 10 != 0;
+                        Rect(capaVia, "Division", colorSubdivision, X(p), YVia + 6, fina ? 3 : 8, fina ? 22 : 40);
                     }
             }
 

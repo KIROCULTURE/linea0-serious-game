@@ -12,20 +12,17 @@ public class NivelesTests
 
     static readonly string[] Ids =
     {
-        "0.1", "0.2", "1.1", "1.2", "1.3", "1.4", "1.5", "1.6", "1.7",
-        "2.1", "2.2", "2.3", "2.4", "2.5", "2.6", "2.7",
-        "3.1", "3.2", "3.3", "3.4", "3.5", "3.6", "3.7", "3.8",
-        "4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7", "4.8", "4.9",
-        "5.1", "5.2", "5.3", "6.1", "6.2", "6.3", "6.4", "6.5", "6.6"
+        "0.1", "0.2", "1.1", "1.2", "1.3", "1.4", "1.5",
+        "2.1", "2.2", "2.3", "2.4", "2.5", "2.6",
+        "3.1", "3.2", "3.3", "3.4", "3.5",
+        "4.1", "4.2", "4.3", "4.4", "4.5",
+        "5.1", "5.2", "5.3", "5.4", "5.5"
     };
-
-    static readonly string[] Refuerzos = { "1.2", "1.3", "1.6", "2.2", "2.6", "3.2", "3.4", "4.3", "4.6", "4.8", "6.3" };
 
     // Respuesta correcta según el GDD (no solo el índice).
     static readonly Dictionary<string, string> RespuestaGdd = new Dictionary<string, string>
     {
-        { "1.1", "5" }, { "1.5", "4" }, { "1.6", "3" }, { "1.7", "3" }, { "2.7", "−7" }, { "3.7", "8" },
-        { "3.8", "3/4" }, { "4.8", "6" }, { "4.9", "0,75" }, { "6.4", "12,5" }, { "6.6", "−1" }
+        { "1.5", "15" }, { "2.6", "−7" }, { "3.5", "3/4" }, { "4.5", "0,75" }, { "5.4", "−1" }
     };
 
     [Test] public void TodosLosPuzzlesDelGdd()
@@ -33,10 +30,9 @@ public class NivelesTests
         CollectionAssert.AreEquivalent(Ids, D.puzzles.Select(p => p.id).ToArray());
         foreach (var p in D.puzzles)
         {
-            Assert.AreEqual(!Refuerzos.Contains(p.id), p.esencial, p.id + " esencial/refuerzo");
+            Assert.IsTrue(p.esencial, p.id + " esencial");
             Assert.AreEqual(p.zona.ToString(), p.id.Split('.')[0], p.id);
             Assert.DoesNotThrow(() => { var _ = p.Tipo; }, p.id);
-            Assert.AreEqual(3, p.pistas.Length, p.id + " pistas");
             Assert.IsFalse(string.IsNullOrEmpty(p.frasePedido), p.id + " pedido");
             if (p.alternativas != null && p.alternativas.Length > 0)
             {
@@ -44,7 +40,7 @@ public class NivelesTests
                 Assert.That(p.correcta, Is.InRange(0, 3), p.id);
             }
         }
-        Assert.AreEqual(7, D.zonas.Length);
+        Assert.AreEqual(6, D.zonas.Length);
     }
 
     [Test] public void RespuestasSonLasDelGdd()
@@ -56,26 +52,33 @@ public class NivelesTests
         }
     }
 
-    /// <summary>Todas las rutas posibles con la mano: permutaciones sin repetición de largo 1..casillas,
-    /// cada boleto con o sin palanca si el puzzle la tiene.</summary>
-    static IEnumerable<(List<int> usados, Racional fin)> Rutas(Puzzle p)
+    /// <summary>Todas las combinaciones de boletos (0..copias de cada uno, sin pasar del máximo de distintos)
+    /// que llegan a la meta. Los saltos solo suman, así que el orden no cambia el final.</summary>
+    static IEnumerable<int[]> Llegan(Puzzle p)
     {
-        int n = p.mano.Length;
-        var res = new List<(List<int>, Racional)>();
-        void Rec(List<int> usados, Racional pos)
+        var todos = p.Todos;
+        int baseMano = p.mano == null ? 0 : p.mano.Length;
+        var n = new int[todos.Length];
+        var res = new List<int[]>();
+        void Rec(int i, Racional pos, int distintos, int total)
         {
-            if (usados.Count > 0) res.Add((new List<int>(usados), pos));
-            if (usados.Count == p.casillas) return;
-            for (int i = 0; i < n; i++)
+            if (i == todos.Length)
             {
-                if (usados.Contains(i)) continue;
-                usados.Add(i);
-                Rec(usados, p.mano[i].Aplicar(pos, false));
-                if (p.palanca && p.mano[i].Invertible) Rec(usados, p.mano[i].Aplicar(pos, true));
-                usados.RemoveAt(usados.Count - 1);
+                if (total > 0 && pos == p.Meta.Valor) res.Add((int[])n.Clone());
+                return;
             }
+            int copias = i < baseMano ? todos[i].Copias : 1;
+            var q = pos;
+            for (int k = 0; k <= copias; k++)
+            {
+                n[i] = k;
+                int d = distintos + (k > 0 ? 1 : 0);
+                if (d <= p.MaxDistintos) Rec(i + 1, q, d, total + k);
+                q = todos[i].Aplicar(q);
+            }
+            n[i] = 0;
         }
-        Rec(new List<int>(), p.Inicio);
+        Rec(0, p.Inicio, 0, 0);
         return res;
     }
 
@@ -83,24 +86,24 @@ public class NivelesTests
     {
         foreach (var p in DeTipo(TipoPuzzle.Boletos))
         {
-            var meta = p.Meta.Valor;
+            var todos = p.Todos;
             var pos = p.Inicio;
-            for (int k = 0; k < p.solucion.Length; k++)
-                pos = p.mano[p.solucion[k]].Aplicar(pos, p.invertidos != null && p.invertidos.Contains(k));
-            Assert.AreEqual(meta, pos, p.id + ": la solución del GDD no llega");
+            foreach (int i in p.solucion) pos = todos[i].Aplicar(pos);
+            Assert.AreEqual(p.Meta.Valor, pos, p.id + ": la solución del GDD no llega");
 
-            var esperado = p.solucion.OrderBy(x => x).ToList();
-            foreach (var (usados, fin) in Rutas(p))
-                if (fin == meta)
-                    CollectionAssert.AreEqual(esperado, usados.OrderBy(x => x).ToList(), p.id + ": solución accidental");
+            var esperado = Enumerable.Range(0, todos.Length).Select(i => p.solucion.Count(x => x == i)).ToArray();
+            var llegan = Llegan(p).ToList();
+            Assert.AreEqual(1, llegan.Count, p.id + ": solución única");
+            CollectionAssert.AreEqual(esperado, llegan[0], p.id);
         }
     }
 
-    [Test] public void PalancaNecesariaEn24()
+    [Test] public void En24SeSacaElNegativo()
     {
         var p = CargadorNiveles.Puzzle("2.4");
-        Assert.AreEqual(R("-1"), p.mano[0].Aplicar(p.Inicio, false));
-        Assert.AreEqual(R("5"), p.mano[0].Aplicar(p.Inicio, true));
+        var t = p.Todos;
+        Assert.AreEqual(R("2"), t[1].Aplicar(t[0].Aplicar(p.Inicio)));
+        Assert.AreEqual(R("5"), t[0].Aplicar(p.Inicio));
     }
 
     [Test] public void SinViaYJerarquia()
@@ -119,8 +122,7 @@ public class NivelesTests
         }
         foreach (var p in DeTipo(TipoPuzzle.Jerarquia))
             Assert.AreEqual(R(p.meta), Expresion.EvaluarJerarquia(p.expresion), p.id);
-        Assert.AreEqual(R("20"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("6.1").expresion));
-        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("6.6").expresion));
+        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("5.4").expresion));
     }
 
     [Test] public void Serpiente()

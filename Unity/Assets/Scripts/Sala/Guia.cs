@@ -30,7 +30,7 @@ namespace Linea0.Sala
         static readonly HashSet<string> vistasSesion = new HashSet<string>();   // completas en esta partida
         public static bool EnPantalla;
 
-        const string Prefijo = "linea0_guia_";
+        const string Prefijo = "linea0_guia3_";
         public static bool Visto(string clave) => PlayerPrefs.GetInt(Prefijo + clave, 0) == 1;
 
         /// <summary>Guarda que la guía ya se vio. Las pruebas automáticas no guardan nada.</summary>
