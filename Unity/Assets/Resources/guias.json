@@ -15,6 +15,7 @@
     {"clave":"sinvia","ancla":"mantencion","texto":"Aquí la vía está tapada. Resuelve con números y el tren comprueba."},
     {"clave":"falla","ancla":"cartel","texto":"El tren quedó donde cayó. Reintentar es gratis."},
     {"clave":"quienpredijo","ancla":"quienpredijo","texto":"Marca las cuadrillas que anotaron bien dónde paró el tren.","soloCurso":true},
+    {"clave":"votacion","ancla":"quienpredijo","texto":"Marca las cuadrillas que votaron por la alternativa correcta.","soloCurso":true},
     {"clave":"serpiente","ancla":"vagones","texto":"Aquí no hay prioridad: el tren hace cada paso en orden."}
   ]
 }

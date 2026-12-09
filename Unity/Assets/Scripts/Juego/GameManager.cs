@@ -790,7 +790,7 @@ namespace Linea0.Juego
             var todas = S.registros.SelectMany(r => r.aciertosPrediccion).ToList();
             string pred = todas.Count > 0 ? (todas.Average()).ToString("0.0").Replace('.', ',') : "—";
             string pts = S.conCuadrillas ? string.Join("   ", Enumerable.Range(0, 4).Where(i => S.activas[i]).Select(i => Paleta.Letras[i] + ": " + S.puntos[i])) : "Sin cuadrillas";
-            var resumen = UI.Texto(raiz, "Predicciones correctas por viaje: " + pred + "   ·   Puntos  " + pts + "   ·   Tiempo: " + Mathf.RoundToInt(S.MinutosJugados) + " min", 34, Paleta.Texto, TextAnchor.MiddleCenter, false);
+            var resumen = UI.Texto(raiz, "Votos correctos en la vía tapada (de " + S.CuantasActivas + "): " + pred + "   ·   Puntos  " + pts + "   ·   Tiempo: " + Mathf.RoundToInt(S.MinutosJugados) + " min", 34, Paleta.Texto, TextAnchor.MiddleCenter, false);
             UI.Ubicar(resumen.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(1800, 60));
 
             var cierre = UI.Texto(raiz, "Para conversar:  1. " + CargadorNiveles.Datos.preguntasCierre[0] + "\n2. " + CargadorNiveles.Datos.preguntasCierre[1] + "   3. " + CargadorNiveles.Datos.preguntasCierre[2], 34, Paleta.Enteros, TextAnchor.MiddleCenter, false);

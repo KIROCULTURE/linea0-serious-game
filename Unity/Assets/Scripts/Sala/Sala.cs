@@ -101,17 +101,19 @@ namespace Linea0.Sala
         }
     }
 
-    /// <summary>"¿Quién predijo bien?": se marcan las cuadrillas que acertaron y se presiona Listo.</summary>
+    /// <summary>"¿Quién predijo bien?": se marcan las cuadrillas que acertaron y se presiona Listo.
+    /// Con votacion = true es la votación del Sin vía: votan todas, también la de turno, y no depende de la Apuesta.
+    /// En 'acertaron' (si no es null) quedan las cuadrillas marcadas.</summary>
     public static class QuienPredijo
     {
-        public static IEnumerator Correr(GameManager g, Sesion.RegistroPuzzle r)
+        public static IEnumerator Correr(GameManager g, Sesion.RegistroPuzzle r, bool votacion = false, List<int> acertaron = null)
         {
-            if (!g.opciones.apuesta || !g.S.conCuadrillas) yield break;
+            if ((!votacion && !g.opciones.apuesta) || !g.S.conCuadrillas) yield break;
             var s = g.S;
             var v = g.P.Ventana(new Vector2(1200, 420), false);
             var caja = v.GetChild(0);
             ((RectTransform)caja).anchoredPosition = new Vector2(0, -220);
-            var t = UI.Texto(caja, "¿Quién predijo bien?", 56, Paleta.Texto);
+            var t = UI.Texto(caja, votacion ? "¿Quién votó por la correcta?" : "¿Quién predijo bien?", 56, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(1100, 80));
             var marcadas = new bool[4];
             float x = -420;
@@ -119,7 +121,7 @@ namespace Linea0.Sala
             {
                 if (!s.activas[i]) continue;
                 int k = i;
-                bool deTurno = i == s.turno;
+                bool deTurno = !votacion && i == s.turno; // en la votación también vota la de turno
                 var b = UI.CrearBoton(caja, "", 40, Color.white, null, Paleta.Texto);
                 UI.Ubicar(b.rt, new Vector2(0.5f, 0.5f), new Vector2(x, 0), new Vector2(230, 110));
                 var pil = Marcador.Pildora(b.rt, i, "", Vector2.zero, new Vector2(210, 90), 36);
@@ -138,14 +140,60 @@ namespace Linea0.Sala
             var bl = UI.CrearBoton(caja, "Listo", 48, Paleta.Texto, () => listo.Dar());
             UI.Ubicar(bl.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(300, 96));
             Anclas.Poner("quienpredijo", (RectTransform)caja);
-            yield return Guia.Aviso(g, "quienpredijo");
-            if (g.auto) { marcadas[(s.turno + 1) % 4] = true; listo.Dar(); }
+            yield return Guia.Aviso(g, votacion ? "votacion" : "quienpredijo");
+            if (g.auto) { marcadas[(s.turno + 1) % 4] = true; if (votacion) marcadas[s.turno] = true; listo.Dar(); }
             yield return listo.Esperar();
             int aciertos = 0;
-            for (int i = 0; i < 4; i++) if (marcadas[i] && i != s.turno) { s.Sumar(i, 1); aciertos++; }
+            for (int i = 0; i < 4; i++)
+                if (marcadas[i] && s.activas[i] && (votacion || i != s.turno))
+                {
+                    s.Sumar(i, 1); aciertos++;
+                    acertaron?.Add(i);
+                }
             r.aciertosPrediccion.Add(aciertos);
             Object.Destroy(v.gameObject);
             Marcador.Refrescar(g.P, s);
+        }
+    }
+
+    /// <summary>
+    /// Votación del Sin vía en el modo curso (GDD 13.4, punto 7): todas las cuadrillas votan a la vez,
+    /// con 1 a 4 dedos, antes de ver la respuesta. Este cartel solo dice cómo votar y espera a que
+    /// el maquinista toque Comprobar (o Espacio). Las 4 alternativas las dibuja el puzzle.
+    /// </summary>
+    public static class Votacion
+    {
+        public static IEnumerator Votar(GameManager g, string idPuzzle)
+        {
+            // cartel en el mismo lugar que el de llegada, para que se lea igual
+            var raiz = UI.Nodo(g.P.capaPuzzle, "Votacion");
+            UI.Ubicar(raiz, new Vector2(0.5f, 1), new Vector2(0, -170), new Vector2(1760, 150), new Vector2(0.5f, 1));
+            var caja = UI.CajaConBorde(raiz, "Caja", Color.white, Paleta.Naturales, 6);
+            UI.Llenar(caja.rectTransform);
+
+            // mano levantada: la misma mano de la guía, apuntando hacia arriba
+            var mano = Guia.Mano(caja.transform);
+            mano.anchorMin = mano.anchorMax = new Vector2(0, 1);
+            mano.anchoredPosition = new Vector2(90, -24);
+            mano.sizeDelta = new Vector2(110, 110);
+
+            var t = UI.Texto(caja.transform, "Todas las cuadrillas votan: muestren 1, 2, 3 o 4 dedos.", 46, Paleta.Texto, TextAnchor.MiddleLeft);
+            UI.Ubicar(t.rectTransform, new Vector2(0, 0.5f), new Vector2(170, 0), new Vector2(1180, 110), new Vector2(0, 0.5f));
+
+            var s = new Senal();
+            var b = UI.CrearBoton(caja.transform, "Comprobar", 46, Paleta.Texto, () => s.Dar());
+            UI.Ubicar(b.rt, new Vector2(1, 0.5f), new Vector2(-24, 0), new Vector2(340, 104), new Vector2(1, 0.5f));
+
+            Anclas.Poner("votacion", raiz);
+            g.Captura(idPuzzle + "_votacion");
+            if (g.auto) s.Dar();
+            yield return null;
+            while (!s.listo)
+            {
+                if (Input.GetKeyDown(KeyCode.Space) && !Guia.EnPantalla && !g.Pausado) s.Dar();
+                yield return null;
+            }
+            Object.Destroy(raiz.gameObject);
         }
     }
 

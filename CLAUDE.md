@@ -22,8 +22,8 @@ Si llegas nuevo al proyecto (por ejemplo, el Claude de Bastián), lee esta secci
 **Cómo probar.** Tests en `Window > General > Test Runner > EditMode`, o por consola (sección Unity, más abajo). Build con `Tools > Línea 0 > Build Windows`. Sobre la build, `Linea0.exe -auto` juega todo solo; también existen `-auto -fallar`, `-auto -solo`, `-auto -demo` y `-capturas <carpeta>`.
 
 **Lo que quedó pendiente** (detalle en `AVANCE.md`):
-- No se probó a mano con mouse real; todo se verificó con la prueba automática.
-- Falta la votación nueva del "Sin vía".
+- La prueba a mano con mouse se hizo el 8 de diciembre (zonas 0 a 2, pausa, Opciones y Elegir zona) y no hubo errores. Las zonas 3 a 5 solo se probaron con `-auto`.
+- La votación nueva del "Sin vía" está en la rama `votacion-sin-via`, esperando revisión.
 - El juego no tiene sonido: kenney.nl bloqueó la descarga automática.
 - Opciones y Elegir zona no tienen prueba automática.
 

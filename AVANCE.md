@@ -1,5 +1,21 @@
 # AVANCE — Línea 0
 
+## 8 de diciembre · prueba con mouse y votación del Sin vía (rama `votacion-sin-via`)
+- **Prueba a mano con mouse** sobre la build 0922 (ventana 1366×768): arrastrar y tocar boletos, sacarlos, Esc y botón Menú, muro y túnel de 2.1, sacar el −3 en 2.4, Opciones y Elegir zona. Todo responde y no hubo errores.
+- **Votación nueva del Sin vía** (GDD 13.4, punto 7), solo en el modo curso:
+  - Se ven la cuenta y las 4 alternativas. Un cartel pide que todas las cuadrillas voten con 1 a 4 dedos; el maquinista toca Comprobar (o Espacio).
+  - Se levanta el letrero, el tren comprueba y se destaca la alternativa correcta.
+  - El maquinista marca quién votó por la correcta, también la de turno: +1 cada una. Aviso nuevo `votacion` en `guias.json`.
+  - No hay segundo intento: la respuesta ya se vio. En el modo solo sigue igual (elegir y reintentar).
+  - Reporte: "Votos correctos en la vía tapada (de 4)". El "1er intento" de un Sin vía cuenta si acertó al menos la mitad de las cuadrillas.
+- Probado: 56 tests (el de avisos ahora espera 8) y `-auto`, `-auto -fallar`, `-auto -demo` y `-auto -solo` a 1366×768, sin excepciones.
+- **Pendiente 5 cerrado:** la lupa y el divisor de 5.1/5.2 eran de los puzzles viejos de Compás y Rueda, que ya no se juegan (GDD 13.1). Las frases largas las cubre el test de 12 palabras.
+- Vistos en la prueba con mouse, sin arreglar todavía:
+  - 0.2: la tarjeta de llegada dice `0 + 2 + 3` aunque el jugador hizo `0 + 3 + 2`.
+  - 2.1: las etiquetas `−1` se enciman junto al muro.
+  - "Apuesta del andén" (Opciones) y "Con refuerzo" (Elegir zona) ya no hacen nada.
+  - En el Sin vía del modo solo, la cuenta regresiva tapa la ecuación.
+
 ## Ronda 4 · Linea0_R_UnaMecanica_0922.zip (la actual)
 - Textos de pantalla nuevos en `niveles.json` y `guias.json`; el 2.2 ya no muestra °C. Sin cambios de código.
 - Probado: 56 tests (incluido el de 12 palabras, ningún texto se acortó) y `-auto` con los 28 puzzles, sin excepciones. Sin capturas ni prueba con mouse. Respaldo: la de las 08:16.
