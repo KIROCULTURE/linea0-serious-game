@@ -25,6 +25,9 @@ namespace Linea0.Datos
         public string anuncio;
         public string boletoNuevo;
         public string boletoNuevoTexto;
+        public string animo;           // primera línea del resumen al cerrar la zona
+        public string resumen;         // la regla de la zona, en una frase
+        public string resumenEjemplo;  // una cuenta que la muestra
     }
 
     [Serializable]

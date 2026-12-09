@@ -216,6 +216,32 @@ namespace Linea0.Sala
             Object.Destroy(v.gameObject);
         }
 
+        /// <summary>Al cerrar una zona: ánimo, lo que se aprendió y un ejemplo. Con la prueba automática sigue sola.</summary>
+        public static IEnumerator ResumenZona(GameManager g, Linea0.Datos.Zona zona)
+        {
+            var col = Paleta.Hex(zona.color);
+            var v = g.P.Ventana(new Vector2(1500, 800));
+            var caja = v.GetChild(1);
+            // el color de la zona, un poco más oscuro para que se lea sobre blanco
+            var animo = UI.Texto(caja, zona.animo, 56, Color.Lerp(col, Paleta.Texto, 0.2f));
+            UI.Ubicar(animo.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(1400, 110));
+            var titulo = UI.Texto(caja, "Lo que aprendiste", 44, Paleta.Via);
+            UI.Ubicar(titulo.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -190), new Vector2(1400, 60));
+            var regla = UI.Texto(caja, zona.resumen, 46, Paleta.Texto, TextAnchor.MiddleCenter, false);
+            UI.Ubicar(regla.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -290), new Vector2(1360, 120));
+            var fondo = UI.Caja(caja, "Ejemplo", col);
+            UI.Ubicar(fondo.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -450), new Vector2(1200, 160));
+            var ej = UI.Texto(fondo.transform, UI.M(zona.resumenEjemplo), 78, Paleta.TextoSobre(col));
+            UI.Llenar(ej.rectTransform, 30, 30, 10, 10);
+            var s = new Senal();
+            var b = UI.CrearBoton(caja, "Seguir", 52, Paleta.Texto, () => s.Dar());
+            UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(360, 100));
+            g.Captura("resumen_zona_" + zona.numero);
+            if (g.auto) s.Dar();
+            yield return s.Esperar();
+            Object.Destroy(v.gameObject);
+        }
+
         /// <summary>Control de entrada o salida: 6 preguntas, 10 s para votar, el profe marca cuántos acertaron.</summary>
         public static IEnumerator Control(GameManager g, bool salida)
         {

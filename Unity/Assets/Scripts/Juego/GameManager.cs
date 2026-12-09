@@ -398,6 +398,8 @@ namespace Linea0.Juego
                     yield return JugarPuzzle(p);
                     S.SiguienteTurno();
                 }
+                var cierre = CargadorNiveles.Zona(z);
+                if (!string.IsNullOrEmpty(cierre.resumen)) yield return Pantallas.ResumenZona(this, cierre);
                 if (i < zonas.Count - 1 && S.conCuadrillas)
                 {
                     estado = Estado.CambioMaquinista;

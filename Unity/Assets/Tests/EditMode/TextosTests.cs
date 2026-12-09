@@ -14,7 +14,8 @@ public class TextosTests
     static IEnumerable<(string, string)> Textos()
     {
         var d = CargadorNiveles.Datos;
-        foreach (var z in d.zonas) { yield return ("zona " + z.numero, z.anuncio); yield return ("boleto " + z.numero, z.boletoNuevoTexto); }
+        foreach (var z in d.zonas) { yield return ("zona " + z.numero, z.anuncio); yield return ("boleto " + z.numero, z.boletoNuevoTexto);
+            yield return ("ánimo " + z.numero, z.animo); yield return ("resumen " + z.numero, z.resumen); yield return ("ejemplo " + z.numero, z.resumenEjemplo); }
         foreach (var p in d.puzzles)
         {
             yield return (p.id + " pedido", p.frasePedido);
