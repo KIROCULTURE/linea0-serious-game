@@ -81,6 +81,7 @@ namespace Linea0.Puzzles
             DibujarArcos(ruta.Count);
             Refrescar();
             G.Captura(P.id + "_ruta");
+            if (!enChoque && P.demo > 0) yield return Demostrar();
             Lanzar(Guia.Pasos(G, P.id, AccionGuia));
 
             float espera = 0, quieto = 0, sinLlegar = 0;
@@ -389,6 +390,26 @@ namespace Linea0.Puzzles
             Pedido();
         }
 
+        /// <summary>Antes de pedir nada, el tren prueba el boleto nuevo para que se vea qué hace.
+        /// No suma puntos, no cuenta como sacado y al final todo queda como estaba.</summary>
+        IEnumerator Demostrar()
+        {
+            ocupado = true;
+            int i = P.mano.Length - 1;                 // el boleto nuevo siempre es el último de la mano
+            Central("Mira lo que hace el boleto nuevo.");
+            yield return Ease.Pausa(G.auto ? 0.2f : 1.4f);
+            yield return Soltar(i, P.demo);
+            ocupado = true;                            // Soltar lo apaga al terminar
+            G.Captura(P.id + "_demo");
+            yield return Ease.Pausa(G.auto ? 0.3f : 1.5f);
+            ruta.Clear();                              // se vuelve atrás sin pasar por Sacar: no cuenta como sacado
+            Refrescar();
+            yield return T.Mover(P.Inicio);
+            DibujarArcos(0);
+            Pedido();
+            ocupado = false;
+        }
+
         /// <summary>No alcanza con lo que hay: el tren vuelve, la vía se corta más fino y llega el boleto nuevo.</summary>
         IEnumerator CambiarMano()
         {
@@ -416,6 +437,7 @@ namespace Linea0.Puzzles
             Pedido();
             ocupado = false;
             G.Captura(P.id + "_choque");
+            if (P.demo > 0) yield return Demostrar();
         }
 
         // ------------------------------------------------------------------ pistas

@@ -122,6 +122,7 @@ namespace Linea0.Datos
         public Boleto[] rutaInicial; // boletos que ya están en la vía
         public Boleto[] manoChoque;  // mano antes del boleto nuevo
         public int subdivisionChoque;
+        public int demo;             // 0 = sin demostración; si no, cuántas veces prueba el tren el boleto nuevo antes de pedir
         public int casillas;
         public string[] rangoVia;
         public int subdivision;

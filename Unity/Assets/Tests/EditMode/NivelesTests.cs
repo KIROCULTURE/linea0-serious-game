@@ -99,6 +99,19 @@ public class NivelesTests
         }
     }
 
+    [Test] public void LaDemostracionNuncaEsLaSolucion()
+    {
+        // la demo suelta el último boleto de la mano; no puede dejar al tren en la meta
+        foreach (var p in D.puzzles.Where(x => x.demo > 0))
+        {
+            var b = p.mano[p.mano.Length - 1];
+            var pos = p.Inicio;
+            for (int k = 0; k < p.demo; k++) pos = b.Aplicar(pos);
+            Assert.AreNotEqual(p.Meta.Valor, pos, p.id + ": la demo llega a la meta");
+            Assert.IsTrue(p.demo <= b.Copias, p.id + ": la demo usa más copias de las que hay");
+        }
+    }
+
     [Test] public void AntesDelChoqueNoSeLlega()
     {
         foreach (var p in D.puzzles.Where(x => x.manoChoque != null && x.manoChoque.Length > 0))
