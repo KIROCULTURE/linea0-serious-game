@@ -309,23 +309,22 @@ namespace Linea0.Juego
             var t = UI.Texto(raiz, "Opciones", 90, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(1000, 120));
             bool listo = false;
-            UI.Boton bA = null, bC = null, bP = null, bF = null;
+            // "Apuesta del andén" salió de aquí: con una sola mecánica ya no se usa (opciones.apuesta queda en Sí)
+            UI.Boton bC = null, bP = null, bF = null;
             void Refrescar()
             {
-                bA.texto.text = "Apuesta del andén: " + (opciones.apuesta ? "Sí" : "No");
                 bC.texto.text = "Guías: " + (opciones.guias ? "Sí" : "No");
                 bP.texto.text = "Modo proyector: " + (opciones.proyector ? "Sí" : "No");
                 bF.texto.text = "Pantalla completa: " + (Screen.fullScreen ? "Sí" : "No") + "  (Alt+Enter)";
                 P.escalador.referenceResolution = opciones.proyector ? new Vector2(1920, 1080) : new Vector2(2200, 1238);
             }
-            bA = BotonMenu(raiz, "", 160, () => { opciones.apuesta = !opciones.apuesta; Refrescar(); });
-            bC = BotonMenu(raiz, "", 40, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
-            bP = BotonMenu(raiz, "", -80, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
-            bF = BotonMenu(raiz, "", -200, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
-            foreach (var b in new[] { bA, bC, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 104);
-            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -320, () => { Linea0.Sala.Guia.Olvidar(); });
+            bC = BotonMenu(raiz, "", 100, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
+            bP = BotonMenu(raiz, "", -20, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
+            bF = BotonMenu(raiz, "", -140, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
+            foreach (var b in new[] { bC, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 104);
+            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -260, () => { Linea0.Sala.Guia.Olvidar(); });
             bO.rt.sizeDelta = new Vector2(1000, 104);
-            BotonMenu(raiz, "Volver", -440, () => listo = true);
+            BotonMenu(raiz, "Volver", -380, () => listo = true);
             Refrescar();
             while (!listo) yield return null;
             Destroy(raiz.gameObject);
@@ -342,8 +341,7 @@ namespace Linea0.Juego
             var raiz = PantallaCompleta("ElegirZona");
             var t = UI.Texto(raiz, "Elegir zona", 80, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(1000, 110));
-            int elegida = -1; bool volver = false; bool refuerzo = false;
-            UI.Boton bR = null;
+            int elegida = -1; bool volver = false;
             for (int z = 0; z < CargadorNiveles.Datos.zonas.Length; z++)
             {
                 int zz = z;
@@ -355,17 +353,16 @@ namespace Linea0.Juego
                 UI.Ubicar(b.rt, new Vector2(0.5f, 1), new Vector2(0, -230 - z * 98), new Vector2(1100, 84));
                 if (!hay) b.texto.text = txt + " · Próximamente";
             }
-            bR = UI.BotonContorno(raiz, "Con refuerzo: No", 40, () => { refuerzo = !refuerzo; bR.texto.text = "Con refuerzo: " + (refuerzo ? "Sí" : "No"); });
-            UI.Ubicar(bR.rt, new Vector2(0.5f, 0), new Vector2(0, 70), new Vector2(440, 96));
+            // "Con refuerzo" salió de aquí: con el contenido de una sola mecánica todos los puzzles son esenciales
             UI.Boton bM = null;
             bM = UI.BotonContorno(raiz, soloElegido ? "Modo: Solo" : "Modo: Con el curso", 36, () => { soloElegido = !soloElegido; bM.texto.text = soloElegido ? "Modo: Solo" : "Modo: Con el curso"; });
-            UI.Ubicar(bM.rt, new Vector2(0.5f, 0), new Vector2(-480, 70), new Vector2(440, 96));
+            UI.Ubicar(bM.rt, new Vector2(0.5f, 0), new Vector2(-260, 70), new Vector2(440, 96));
             var bv = UI.BotonContorno(raiz, "Volver", 40, () => volver = true);
-            UI.Ubicar(bv.rt, new Vector2(0.5f, 0), new Vector2(480, 70), new Vector2(440, 96));
+            UI.Ubicar(bv.rt, new Vector2(0.5f, 0), new Vector2(260, 70), new Vector2(440, 96));
             while (elegida < 0 && !volver) yield return null;
             Destroy(raiz.gameObject);
             if (volver) { yield return Menu(); yield break; }
-            yield return Partida(new List<int> { elegida }, false, false, refuerzo ? new HashSet<int> { elegida } : null);
+            yield return Partida(new List<int> { elegida }, false, false, null);
         }
 
         // ------------------------------------------------------------------ partida
@@ -537,7 +534,7 @@ namespace Linea0.Juego
             fallasPuzzle = 0;
             pistaNivel = 0;
             saltar = false;
-            if (p.Tipo == TipoPuzzle.SinNombre) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
+            if (EsSinNombre(p)) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
             bool fin = false;
             Coroutine c = null;
             IEnumerator Envolver() { yield return Corrutinas.Plano(pz.Jugar()); fin = true; }
@@ -579,14 +576,18 @@ namespace Linea0.Juego
             }
             actual = null;
             P.LimpiarPuzzle();
-            if (p.Tipo == TipoPuzzle.SinNombre) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
+            if (EsSinNombre(p)) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
         }
 
         bool ayudaAbierta, probadoVer;
 
+        /// <summary>La Estación sin nombre (√2). El mismo tipo de puzzle sirve para 1/3 = 0,333…,
+        /// pero ese es racional: no cambia el nombre de la zona ni gana ℝ.</summary>
+        static bool EsSinNombre(Puzzle p) => p.Tipo == TipoPuzzle.SinNombre && !p.Meta.EsRacional;
+
         static readonly Dictionary<TipoPuzzle, string> ComoSeUsa = new Dictionary<TipoPuzzle, string>
         {
-            { TipoPuzzle.Boletos, "Arrastra un boleto a la vía. Para volver, sácalo." },
+            { TipoPuzzle.Boletos, "Arrastra un boleto a la vía. Si tiene ×, elige cuántas veces. Para volver, sácalo." },
             { TipoPuzzle.Contar, "Toca a cada pasajero. El número que aparece es cuántos van." },
             { TipoPuzzle.Repartir, "Toca los pasajeros: suben por turno a cada vagón." },
             { TipoPuzzle.Divisor, "Elige en cuántas partes iguales se corta el tramo y cuántas avanza el tren. Después frena." },
