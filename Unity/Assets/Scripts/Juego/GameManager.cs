@@ -281,15 +281,22 @@ namespace Linea0.Juego
             }
             var hoja = UI.CrearBoton(raiz, "Abrir la hoja para imprimir", 40, Paleta.Racionales, () =>
                 Application.OpenURL("file:///" + Path.Combine(Application.streamingAssetsPath, "Linea0_Hoja_de_cuadrilla.pdf").Replace('\\', '/')));
-            UI.Ubicar(hoja.rt, new Vector2(0.5f, 0), new Vector2(-260, 150), new Vector2(620, 100));
-            bool listo = false;
+            UI.Ubicar(hoja.rt, new Vector2(0.5f, 0), new Vector2(-430, 150), new Vector2(560, 100));
+            bool listo = false, verTutorial = false;
+            var tut = UI.BotonContorno(raiz, "Ver tutorial", 40, () => verTutorial = true);
+            UI.Ubicar(tut.rt, new Vector2(0.5f, 0), new Vector2(40, 150), new Vector2(340, 100));
             var volver = UI.BotonContorno(raiz, "Volver", 40, () => listo = true);
-            UI.Ubicar(volver.rt, new Vector2(0.5f, 0), new Vector2(300, 150), new Vector2(300, 100));
+            UI.Ubicar(volver.rt, new Vector2(0.5f, 0), new Vector2(420, 150), new Vector2(300, 100));
             var cred = UI.Texto(raiz, Creditos, 28, Paleta.Via, TextAnchor.MiddleCenter, false);
             UI.Ubicar(cred.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(1600, 40));
             Captura("para_el_profe");
             if (auto) { yield return null; yield return null; listo = true; }
-            while (!listo) yield return null;
+            while (!listo)
+            {
+                // el tutorial del modo elegido (el del curso si no se ha elegido ninguno)
+                if (verTutorial) { verTutorial = false; yield return Linea0.Sala.ComoJugar.Tutorial(this, soloElegido ? "solo" : "curso"); }
+                yield return null;
+            }
             Destroy(raiz.gameObject);
             if (volverAlMenu) yield return Menu();
         }
@@ -384,7 +391,14 @@ namespace Linea0.Juego
             if (demo) { S.conCuadrillas = true; S.CargarEjemplo(); }
             else if (S.conCuadrillas) yield return Cuadrillas();
             S.PrimerTurno();
-            if (conControles) { estado = Estado.ControlEntrada; yield return Pantallas.Control(this, false); }
+            if (conControles)
+            {
+                // "Antes de empezar": una vez por modo, después de las cuadrillas y antes del control
+                string modoTutorial = S.conCuadrillas ? "curso" : "solo";
+                if (auto || (opciones.guias && !Linea0.Sala.ComoJugar.TutorialVisto(modoTutorial))) yield return Linea0.Sala.ComoJugar.Tutorial(this, modoTutorial);
+                estado = Estado.ControlEntrada;
+                yield return Pantallas.Control(this, false);
+            }
             for (int i = 0; i < zonas.Count; i++)
             {
                 int z = zonas[i];

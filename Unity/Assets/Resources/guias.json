@@ -18,6 +18,19 @@
     {"clave":"votacion","ancla":"quienpredijo","texto":"Marca las cuadrillas que votaron por la alternativa correcta.","soloCurso":true},
     {"clave":"serpiente","ancla":"vagones","texto":"Aquí no hay prioridad: el tren hace cada paso en orden."}
   ],
+  "tutorial": [
+    {"modo":"curso","texto":"Un estudiante es el maquinista: maneja el mouse."},
+    {"modo":"curso","texto":"En cada viaje decide una cuadrilla, en voz alta."},
+    {"modo":"curso","texto":"Arrastra boletos a la vía para llevar al pasajero."},
+    {"modo":"curso","texto":"Si te pasas, saca un boleto y el tren vuelve."},
+    {"modo":"curso","texto":"En la vía tapada votan todas las cuadrillas con los dedos."},
+    {"modo":"curso","texto":"Profe: Pista ayuda, Saltar avanza, Esc pausa el juego."},
+    {"modo":"solo","texto":"Lleva a cada pasajero a la estación que pide."},
+    {"modo":"solo","texto":"Arrastra boletos a la vía. El tren salta al instante."},
+    {"modo":"solo","texto":"Si te pasas, saca un boleto y el tren vuelve."},
+    {"modo":"solo","texto":"¿Atascado? Toca Pista o el botón ?."},
+    {"modo":"solo","texto":"Al final de cada zona verás lo que aprendiste."}
+  ],
   "glosario": [
     {"palabra":"vía","texto":"La recta de los números. Cada estación es un número.","zona":0},
     {"palabra":"boleto","texto":"Una cuenta. Al soltarlo en la vía, el tren salta.","zona":0},

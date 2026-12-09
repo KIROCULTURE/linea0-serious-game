@@ -26,6 +26,7 @@ public class TextosTests
         foreach (var q in d.control) yield return ("control " + q.numero, q.texto);
         foreach (var s in d.preguntasCierre) yield return ("cierre", s);
         foreach (var g in Guia.Datos.guias) foreach (var p in g.pasos) yield return ("guía " + g.clave, p.texto);
+        foreach (var tu in Guia.Datos.tutorial) yield return ("tutorial " + tu.modo, tu.texto);
         foreach (var gl in Guia.Datos.glosario) yield return ("glosario " + gl.palabra, gl.texto);
         foreach (var a in Guia.Datos.avisos) yield return ("aviso " + a.clave, a.texto);
     }

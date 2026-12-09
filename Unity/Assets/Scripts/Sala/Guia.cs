@@ -20,7 +20,8 @@ namespace Linea0.Sala
         [Serializable] public class GuiaDatos { public string clave; public PasoDatos[] pasos; }
         [Serializable] public class AvisoDatos { public string clave, ancla, texto; public bool soloCurso, soloSolo; }
         [Serializable] public class GlosarioDatos { public string palabra, texto; public int zona; }
-        [Serializable] public class Archivo { public GuiaDatos[] guias; public AvisoDatos[] avisos; public GlosarioDatos[] glosario; }
+        [Serializable] public class TutorialDatos { public string modo, texto; }
+        [Serializable] public class Archivo { public GuiaDatos[] guias; public AvisoDatos[] avisos; public GlosarioDatos[] glosario; public TutorialDatos[] tutorial; }
 
         static Archivo datos;
         public static Archivo Datos => datos ?? (datos = JsonUtility.FromJson<Archivo>(Resources.Load<TextAsset>("guias").text));
@@ -47,6 +48,7 @@ namespace Linea0.Sala
         {
             foreach (var gd in Datos.guias) PlayerPrefs.DeleteKey(Prefijo + gd.clave);
             foreach (var a in Datos.avisos) PlayerPrefs.DeleteKey(Prefijo + "aviso_" + a.clave);
+            ComoJugar.OlvidarTutoriales();
             PlayerPrefs.DeleteKey("linea0_f3_abierto"); // el próximo arranque parte en 0.1
             PlayerPrefs.Save();
             saltadas.Clear(); avisosSesion.Clear(); vistasSesion.Clear();
