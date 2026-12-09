@@ -1,6 +1,6 @@
 # Créditos — Línea 0
 
-Grupo BulletHelp: Darío Valdebenito, Bastián Allende y Alejandro Gómez. Diseño de Videojuegos UGM, 2026.
+Grupo BulletHelp: Darío Valdebenito, Bastián Allendes y Alejandro Gómez. Diseño de Videojuegos UGM, 2026.
 
 Todo el arte está dibujado con primitivas de Unity (rectángulos, círculos y líneas), salvo la mano que señala en la guía, que es de Kenney (CC0).
 

@@ -223,8 +223,9 @@ namespace Linea0.Juego
                 var l = UI.Caja(raiz, "Linea", new[] { Paleta.Naturales, Paleta.Enteros, Paleta.Racionales, Paleta.Irracionales }[i], UI.Pildora);
                 UI.Ubicar(l.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250 - i * 20), new Vector2(900 - i * 120, 12));
             }
-            var t = UI.Texto(raiz, "Línea 0", 150, Paleta.Texto);
-            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(1200, 180));
+            // el título va más arriba que antes para que las líneas de colores no le toquen las letras
+            var t = UI.Texto(raiz, "Línea 0", 140, Paleta.Texto);
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(1200, 170));
             var st = UI.Texto(raiz, "Inauguración de la línea más nueva de Santiago", 40, Paleta.Via, TextAnchor.MiddleCenter, false);
             UI.Ubicar(st.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -360), new Vector2(1400, 60));
             string elegido = null;
@@ -292,7 +293,7 @@ namespace Linea0.Juego
             if (volverAlMenu) yield return Menu();
         }
 
-        public const string Creditos ="Grupo BulletHelp: Darío Valdebenito, Bastián Allende y Alejandro Gómez";
+        public const string Creditos ="Grupo BulletHelp: Darío Valdebenito, Bastián Allendes y Alejandro Gómez";
 
         /// <summary>Botón grande del menú con una línea de detalle debajo.</summary>
         void BotonCamino(RectTransform padre, string titulo, string detalle, Color col, Vector2 pos, Action a)

@@ -539,7 +539,7 @@ Una sola pantalla, sin scroll:
 - **Qué mide:** las mismas 6 preguntas al inicio y al final, más el reporte por zona.
 - **Si algo se traba:** "Saltar" (arriba a la derecha) pasa al siguiente puzzle y "?" explica el actual.
 - Botón **"Abrir la hoja para imprimir"**: abre `Linea0_Hoja_de_cuadrilla.pdf`, incluido en la build.
-- Pie: "Grupo BulletHelp: Darío Valdebenito, Bastián Allende y Alejandro Gómez".
+- Pie: "Grupo BulletHelp: Darío Valdebenito, Bastián Allendes y Alejandro Gómez".
 
 ### 12.9 Cómo sabremos que funciona
 - **Prueba de los 5 minutos:** una persona que nunca vio el juego, solo con el `.exe`, completa la Zona 0 y la Zona 1 sin preguntar nada. Se prueba con alguien de verdad antes de entregar.
