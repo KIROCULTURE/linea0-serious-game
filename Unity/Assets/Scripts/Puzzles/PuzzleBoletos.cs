@@ -264,6 +264,7 @@ namespace Linea0.Puzzles
                         // choca con el muro del cero: el boleto no entra y se deshace todo lo que se soltó esta vez
                         var arco = Arco(s.a, Racional.Cero, s.et, ColorBoleto(boleto, Dec), false);
                         yield return T.Mover(Racional.Cero, -1, arco.Progreso);
+                        Sonido.Error();
                         yield return T.Choque();
                         if (P.guion == "choque" && !G.tunelAbierto)
                         {
@@ -282,6 +283,7 @@ namespace Linea0.Puzzles
                 yield return V.Incluir(saltos.Max(s => s.b.ToDouble()));
                 DibujarArcos(ruta.Count, false);
                 ruta.Add(i);
+                if (c == 0) Sonido.Soltar();
                 Refrescar();
                 int total = saltos.Count * n;
                 float dur = total > 4 ? 0.3f : total > 1 ? 0.45f : -1;
@@ -293,6 +295,7 @@ namespace Linea0.Puzzles
             }
             DibujarArcos(ruta.Count);
             ocupado = false;
+            if (Pasado()) Sonido.Error();
             G.Captura(P.id + (Pasado() ? "_pasado" : "_via" + ruta.Count));
 
             if (P.id == "0.2" && !avisoPaso && Pasado())
@@ -313,6 +316,7 @@ namespace Linea0.Puzzles
             int n = Repetible(i) ? Usados(i) : 1;
             for (int c = 0; c < n; c++) ruta.RemoveAt(ruta.LastIndexOf(i));
             if (i < Base) sacados += n;
+            Sonido.Sacar();
             Refrescar();
             var p = Donde();
             yield return V.Incluir(p.ToDouble());

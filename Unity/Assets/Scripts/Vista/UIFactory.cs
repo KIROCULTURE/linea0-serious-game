@@ -238,6 +238,7 @@ namespace Linea0.Vista
             cols.disabledColor = new Color(1, 1, 1, 0.4f);
             b.colors = cols;
             if (alClic != null) b.onClick.AddListener(alClic);
+            b.onClick.AddListener(Sonido.Clic);
             var t = Texto(img.transform, texto, tam, colorTexto ?? Paleta.TextoSobre(fondo));
             Llenar(t.rectTransform, 16, 16, 4, 4);
             return new Boton { button = b, fondo = img, texto = t };
@@ -249,6 +250,7 @@ namespace Linea0.Vista
             var borde = Caja(padre, "Boton " + texto, Paleta.Texto, Pildora);
             var b = borde.gameObject.AddComponent<Button>();
             if (alClic != null) b.onClick.AddListener(alClic);
+            b.onClick.AddListener(Sonido.Clic);
             var f = Caja(borde.transform, "Fondo", Color.white, Pildora);
             Llenar(f.rectTransform, 4, 4, 4, 4);
             f.raycastTarget = false;

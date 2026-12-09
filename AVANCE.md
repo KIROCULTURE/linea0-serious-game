@@ -1,5 +1,11 @@
 # AVANCE — Línea 0
 
+## 9 de diciembre · sonido
+- 6 sonidos de Kenney "Interface Sounds" (CC0) en `Resources/Sonidos`, con su licencia y anotados en `CREDITOS.md`.
+- `Vista/Sonido.cs`: clic en todos los botones, soltar y sacar boletos, llegar a la estación, error (pasarse, chocar con el muro, falla) y boleto nuevo. Nada depende de oírlos.
+- Opciones tiene "Sonido: Sí/No", que queda guardado en el PC.
+- Probado: 56 tests y `-auto -fallar` sin excepciones.
+
 ## 8 de diciembre · prueba con mouse y votación del Sin vía (rama `votacion-sin-via`)
 - **Prueba a mano con mouse** sobre la build 0922 (ventana 1366×768): arrastrar y tocar boletos, sacarlos, Esc y botón Menú, muro y túnel de 2.1, sacar el −3 en 2.4, Opciones y Elegir zona. Todo responde y no hubo errores.
 - **Votación nueva del Sin vía** (GDD 13.4, punto 7), solo en el modo curso:
