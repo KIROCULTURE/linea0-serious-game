@@ -27,7 +27,7 @@ namespace Linea0.Puzzles
         int accionPoner = -1, accionSacar = -1;
         int sacados;                                  // boletos propios sacados (llegada limpia)
         int brilla = -1;
-        bool ocupado, yaFallo, avisoPaso, fotoPista;
+        bool ocupado, yaFallo, avisoPaso, fotoPista, primeraVezPasado;
         bool enChoque;                                // todavía con la mano que no alcanza
         RectTransform[] filas;
         RectTransform fantasma;
@@ -297,6 +297,12 @@ namespace Linea0.Puzzles
             DibujarArcos(ruta.Count);
             ocupado = false;
             if (Pasado()) Sonido.Error();
+            if (Pasado() && !enChoque && !primeraVezPasado)
+            {
+                // la primera vez que se pasa, la flecha "sobran N" aparece sola; no cuenta como pista
+                primeraVezPasado = true;
+                nivelPista = Mathf.Max(nivelPista, 1);
+            }
             G.Captura(P.id + (Pasado() ? "_pasado" : "_via" + ruta.Count));
 
             if (P.id == "0.2" && !avisoPaso && Pasado())
@@ -555,9 +561,9 @@ namespace Linea0.Puzzles
             filaVia = UI.Llenar(UI.Nodo(arriba, "Fichas"), 240, 0, 0, 0);
             var medio = Fila("Contador", -112, 76);
             contador = UI.Texto(medio, "", 54, Paleta.Texto, TextAnchor.MiddleLeft);
-            UI.Llenar(contador.rectTransform, 240, 620, 0, 0);
+            UI.Llenar(contador.rectTransform, 240, 760, 0, 0);
             mensaje = UI.Texto(medio, "", 40, Paleta.Error, TextAnchor.MiddleRight);
-            UI.Llenar(mensaje.rectTransform, 1320, 40, 0, 0);
+            UI.Llenar(mensaje.rectTransform, 1180, 40, 0, 0);
             filaMano = Fila("Mano", -204, 112);
             filas = new[] { arriba, medio, filaMano };
             Rotulo(filaMano, "BOLETOS");
@@ -736,7 +742,7 @@ namespace Linea0.Puzzles
                 // hacia dónde falta, en las mismas palabras de los boletos: avanzar o retroceder
                 string hacia = d.Signo > 0 ? " hacia adelante" : " hacia atrás";
                 if (d.Signo < 0) d = -d;
-                if (Pasado()) Avisar("Te pasaste por " + UI.M(Num(d)), Paleta.Error);
+                if (Pasado()) Avisar("Te pasaste por " + UI.M(Num(d)) + ": saca un boleto.", Paleta.Error);
                 else Avisar("Te faltan " + UI.M(Num(d)) + hacia, Paleta.Via);
             }
         }
