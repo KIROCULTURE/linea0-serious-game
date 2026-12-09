@@ -37,8 +37,9 @@ namespace Linea0.Vista
         public static void Nuevo() => Tocar("maximize_001");         // aparece un boleto nuevo
 
         /// <summary>Se llama en cada frame. La primera vez empieza el loop de música.
-        /// Con 'bajar' (una guía o la pausa en pantalla) baja a la mitad; los cambios de volumen son suaves.</summary>
-        public static void Musica(bool bajar)
+        /// Con 'bajar' (una guía o la pausa en pantalla) baja a la mitad; con 'callar' (menú principal) se apaga.
+        /// Los cambios de volumen son suaves.</summary>
+        public static void Musica(bool bajar, bool callar = false)
         {
             if (musica == null)
             {
@@ -49,7 +50,7 @@ namespace Linea0.Vista
                 if (musica.clip != null) musica.Play();
             }
             // techo de 0,6: aun con la barra al 100 % la música queda bajo los efectos y la voz del profe
-            float meta = VolumenMusica * 0.6f * (bajar ? 0.5f : 1f);
+            float meta = callar ? 0f : VolumenMusica * 0.6f * (bajar ? 0.5f : 1f);
             musica.volume = Mathf.MoveTowards(musica.volume, meta, Time.unscaledDeltaTime * 0.5f);
         }
 

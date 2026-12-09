@@ -90,7 +90,8 @@ namespace Linea0.Juego
         {
             TeclaPausa();
             TeclasDebug(); // F9 y Shift+F9 (Depuracion.cs)
-            Sonido.Musica(Linea0.Sala.Guia.EnPantalla || Pausado); // música de fondo, más baja con una guía o la pausa
+            // música de fondo: callada en el menú principal, más baja con una guía o la pausa
+            Sonido.Musica(Linea0.Sala.Guia.EnPantalla || Pausado, !enPartida);
             if (Screen.fullScreen != eraCompleta) { eraCompleta = Screen.fullScreen; AjustarVentana(); }
             // la pista parpadea tras 2 fallas
             if (P != null && P.pista != null)
