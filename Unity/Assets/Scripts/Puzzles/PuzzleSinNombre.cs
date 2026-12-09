@@ -10,6 +10,7 @@ namespace Linea0.Puzzles
     /// <summary>
     /// Estación sin nombre (GDD 13.4, punto 5): ningún boleto llega exacto a √2. Cada vez que el tren se pasa,
     /// vuelve atrás, la vía hace zoom a ese tramo, se corta en 10 y llega un boleto diez veces más chico.
+    /// El mismo puzzle sirve para 1/3 (4.5): tampoco llega nunca, porque 0,333… se repite sin terminar.
     /// </summary>
     public class PuzzleSinNombre : PuzzleBase
     {
@@ -31,7 +32,7 @@ namespace Linea0.Puzzles
             V.subdivision = 10; V.rotulos = true; V.colorSubdivision = Paleta.Decimales; V.Redibujar();
             Pedido();
 
-            contador = UI.Texto(Pa.panel, "1", 60, Paleta.Texto, TextAnchor.MiddleLeft);
+            contador = UI.Texto(Pa.panel, P.Inicio.ToTexto(true), 60, Paleta.Texto, TextAnchor.MiddleLeft);
             UI.Ubicar(contador.rectTransform, new Vector2(0, 1), new Vector2(240, -40), new Vector2(1100, 90), new Vector2(0, 1));
             mensaje = UI.Texto(Pa.panel, "", 40, Paleta.Error, TextAnchor.MiddleRight);
             UI.Ubicar(mensaje.rectTransform, new Vector2(1, 1), new Vector2(-40, -50), new Vector2(520, 70), new Vector2(1, 1));
@@ -88,7 +89,7 @@ namespace Linea0.Puzzles
             Object.Destroy(fila.gameObject);
             intento++; R.intentos++;
             R.logrado = true; R.primerIntento = true;
-            V.letreroDestino = "√2";
+            V.letreroDestino = UI.M(P.meta); // √2, o 1/3 en el decimal periódico
             V.destinoIluminado = true;
             V.Redibujar();
             yield return Cartel(true, P.cuentaEscrita, P.lineasGuion[0], "", "Seguir");

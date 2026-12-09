@@ -89,6 +89,9 @@ namespace Linea0.Juego
         void Update()
         {
             TeclaPausa();
+            TeclasDebug(); // F9 y Shift+F9 (Depuracion.cs)
+            // música de fondo: callada en el menú principal, más baja con una guía o la pausa
+            Sonido.Musica(Linea0.Sala.Guia.EnPantalla || Pausado, !enPartida);
             if (Screen.fullScreen != eraCompleta) { eraCompleta = Screen.fullScreen; AjustarVentana(); }
             // la pista parpadea tras 2 fallas
             if (P != null && P.pista != null)
@@ -118,7 +121,7 @@ namespace Linea0.Juego
             EnPartida(true);
             P.MostrarJuego(true);
             var zona = CargadorNiveles.Zona(0);
-            P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora);
+            P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora, 0);
             Marcador.Refrescar(P, S);
             Coleccion(0, false);
             foreach (var p in PuzzlesDe(0, true)) yield return JugarPuzzle(p);
@@ -172,6 +175,7 @@ namespace Linea0.Juego
         /// <summary>El boleto nuevo aparece grande y vuela a la colección.</summary>
         public IEnumerator BoletoNuevo(string texto, Color c, bool guardar = true)
         {
+            Sonido.Nuevo();
             var caja = UI.Caja(P.overlay, "BoletoNuevo", c);
             caja.raycastTarget = false;
             var rt = UI.Ubicar(caja.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 260));
@@ -220,8 +224,9 @@ namespace Linea0.Juego
                 var l = UI.Caja(raiz, "Linea", new[] { Paleta.Naturales, Paleta.Enteros, Paleta.Racionales, Paleta.Irracionales }[i], UI.Pildora);
                 UI.Ubicar(l.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -250 - i * 20), new Vector2(900 - i * 120, 12));
             }
-            var t = UI.Texto(raiz, "Línea 0", 150, Paleta.Texto);
-            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -130), new Vector2(1200, 180));
+            // el título va más arriba que antes para que las líneas de colores no le toquen las letras
+            var t = UI.Texto(raiz, "Línea 0", 140, Paleta.Texto);
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -105), new Vector2(1200, 170));
             var st = UI.Texto(raiz, "Inauguración de la línea más nueva de Santiago", 40, Paleta.Via, TextAnchor.MiddleCenter, false);
             UI.Ubicar(st.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -360), new Vector2(1400, 60));
             string elegido = null;
@@ -276,20 +281,27 @@ namespace Linea0.Juego
             }
             var hoja = UI.CrearBoton(raiz, "Abrir la hoja para imprimir", 40, Paleta.Racionales, () =>
                 Application.OpenURL("file:///" + Path.Combine(Application.streamingAssetsPath, "Linea0_Hoja_de_cuadrilla.pdf").Replace('\\', '/')));
-            UI.Ubicar(hoja.rt, new Vector2(0.5f, 0), new Vector2(-260, 150), new Vector2(620, 100));
-            bool listo = false;
+            UI.Ubicar(hoja.rt, new Vector2(0.5f, 0), new Vector2(-430, 150), new Vector2(560, 100));
+            bool listo = false, verTutorial = false;
+            var tut = UI.BotonContorno(raiz, "Ver tutorial", 40, () => verTutorial = true);
+            UI.Ubicar(tut.rt, new Vector2(0.5f, 0), new Vector2(40, 150), new Vector2(340, 100));
             var volver = UI.BotonContorno(raiz, "Volver", 40, () => listo = true);
-            UI.Ubicar(volver.rt, new Vector2(0.5f, 0), new Vector2(300, 150), new Vector2(300, 100));
+            UI.Ubicar(volver.rt, new Vector2(0.5f, 0), new Vector2(420, 150), new Vector2(300, 100));
             var cred = UI.Texto(raiz, Creditos, 28, Paleta.Via, TextAnchor.MiddleCenter, false);
             UI.Ubicar(cred.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(1600, 40));
             Captura("para_el_profe");
             if (auto) { yield return null; yield return null; listo = true; }
-            while (!listo) yield return null;
+            while (!listo)
+            {
+                // el tutorial del modo elegido (el del curso si no se ha elegido ninguno)
+                if (verTutorial) { verTutorial = false; yield return Linea0.Sala.ComoJugar.Tutorial(this, soloElegido ? "solo" : "curso"); }
+                yield return null;
+            }
             Destroy(raiz.gameObject);
             if (volverAlMenu) yield return Menu();
         }
 
-        public const string Creditos ="Grupo BulletHelp: Darío Valdebenito, Bastián Allende y Alejandro Gómez";
+        public const string Creditos ="Grupo BulletHelp: Darío Valdebenito, Bastián Allendes y Alejandro Gómez";
 
         /// <summary>Botón grande del menú con una línea de detalle debajo.</summary>
         void BotonCamino(RectTransform padre, string titulo, string detalle, Color col, Vector2 pos, Action a)
@@ -308,23 +320,25 @@ namespace Linea0.Juego
             var t = UI.Texto(raiz, "Opciones", 90, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(1000, 120));
             bool listo = false;
-            UI.Boton bA = null, bC = null, bP = null, bF = null;
+            // "Apuesta del andén" salió de aquí: con una sola mecánica ya no se usa (opciones.apuesta queda en Sí)
+            UI.Boton bC = null, bP = null, bF = null;
             void Refrescar()
             {
-                bA.texto.text = "Apuesta del andén: " + (opciones.apuesta ? "Sí" : "No");
                 bC.texto.text = "Guías: " + (opciones.guias ? "Sí" : "No");
                 bP.texto.text = "Modo proyector: " + (opciones.proyector ? "Sí" : "No");
                 bF.texto.text = "Pantalla completa: " + (Screen.fullScreen ? "Sí" : "No") + "  (Alt+Enter)";
                 P.escalador.referenceResolution = opciones.proyector ? new Vector2(1920, 1080) : new Vector2(2200, 1238);
             }
-            bA = BotonMenu(raiz, "", 160, () => { opciones.apuesta = !opciones.apuesta; Refrescar(); });
-            bC = BotonMenu(raiz, "", 40, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
-            bP = BotonMenu(raiz, "", -80, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
-            bF = BotonMenu(raiz, "", -200, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
-            foreach (var b in new[] { bA, bC, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 104);
-            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -320, () => { Linea0.Sala.Guia.Olvidar(); });
-            bO.rt.sizeDelta = new Vector2(1000, 104);
-            BotonMenu(raiz, "Volver", -440, () => listo = true);
+            bC = BotonMenu(raiz, "", 210, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
+            // volumen con barras: se arrastran de 0 % (apagado) a 100 %
+            BarraVolumen.Crear(raiz, "Música", 100, Sonido.VolumenMusica, v => Sonido.VolumenMusica = v);
+            BarraVolumen.Crear(raiz, "Efectos", -10, Sonido.VolumenEfectos, v => Sonido.VolumenEfectos = v);
+            bP = BotonMenu(raiz, "", -120, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
+            bF = BotonMenu(raiz, "", -230, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
+            foreach (var b in new[] { bC, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 96);
+            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -340, () => { Linea0.Sala.Guia.Olvidar(); });
+            bO.rt.sizeDelta = new Vector2(1000, 96);
+            BotonMenu(raiz, "Volver", -450, () => listo = true);
             Refrescar();
             while (!listo) yield return null;
             Destroy(raiz.gameObject);
@@ -341,8 +355,7 @@ namespace Linea0.Juego
             var raiz = PantallaCompleta("ElegirZona");
             var t = UI.Texto(raiz, "Elegir zona", 80, Paleta.Texto);
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -90), new Vector2(1000, 110));
-            int elegida = -1; bool volver = false; bool refuerzo = false;
-            UI.Boton bR = null;
+            int elegida = -1; bool volver = false;
             for (int z = 0; z < CargadorNiveles.Datos.zonas.Length; z++)
             {
                 int zz = z;
@@ -354,17 +367,16 @@ namespace Linea0.Juego
                 UI.Ubicar(b.rt, new Vector2(0.5f, 1), new Vector2(0, -230 - z * 98), new Vector2(1100, 84));
                 if (!hay) b.texto.text = txt + " · Próximamente";
             }
-            bR = UI.BotonContorno(raiz, "Con refuerzo: No", 40, () => { refuerzo = !refuerzo; bR.texto.text = "Con refuerzo: " + (refuerzo ? "Sí" : "No"); });
-            UI.Ubicar(bR.rt, new Vector2(0.5f, 0), new Vector2(0, 70), new Vector2(440, 96));
+            // "Con refuerzo" salió de aquí: con el contenido de una sola mecánica todos los puzzles son esenciales
             UI.Boton bM = null;
             bM = UI.BotonContorno(raiz, soloElegido ? "Modo: Solo" : "Modo: Con el curso", 36, () => { soloElegido = !soloElegido; bM.texto.text = soloElegido ? "Modo: Solo" : "Modo: Con el curso"; });
-            UI.Ubicar(bM.rt, new Vector2(0.5f, 0), new Vector2(-480, 70), new Vector2(440, 96));
+            UI.Ubicar(bM.rt, new Vector2(0.5f, 0), new Vector2(-260, 70), new Vector2(440, 96));
             var bv = UI.BotonContorno(raiz, "Volver", 40, () => volver = true);
-            UI.Ubicar(bv.rt, new Vector2(0.5f, 0), new Vector2(480, 70), new Vector2(440, 96));
+            UI.Ubicar(bv.rt, new Vector2(0.5f, 0), new Vector2(260, 70), new Vector2(440, 96));
             while (elegida < 0 && !volver) yield return null;
             Destroy(raiz.gameObject);
             if (volver) { yield return Menu(); yield break; }
-            yield return Partida(new List<int> { elegida }, false, false, refuerzo ? new HashSet<int> { elegida } : null);
+            yield return Partida(new List<int> { elegida }, false, false, null);
         }
 
         // ------------------------------------------------------------------ partida
@@ -379,7 +391,14 @@ namespace Linea0.Juego
             if (demo) { S.conCuadrillas = true; S.CargarEjemplo(); }
             else if (S.conCuadrillas) yield return Cuadrillas();
             S.PrimerTurno();
-            if (conControles) { estado = Estado.ControlEntrada; yield return Pantallas.Control(this, false); }
+            if (conControles)
+            {
+                // "Antes de empezar": una vez por modo, después de las cuadrillas y antes del control
+                string modoTutorial = S.conCuadrillas ? "curso" : "solo";
+                if (auto || (opciones.guias && !Linea0.Sala.ComoJugar.TutorialVisto(modoTutorial))) yield return Linea0.Sala.ComoJugar.Tutorial(this, modoTutorial);
+                estado = Estado.ControlEntrada;
+                yield return Pantallas.Control(this, false);
+            }
             for (int i = 0; i < zonas.Count; i++)
             {
                 int z = zonas[i];
@@ -393,6 +412,8 @@ namespace Linea0.Juego
                     yield return JugarPuzzle(p);
                     S.SiguienteTurno();
                 }
+                var cierre = CargadorNiveles.Zona(z);
+                if (!string.IsNullOrEmpty(cierre.resumen)) yield return Pantallas.ResumenZona(this, cierre);
                 if (i < zonas.Count - 1 && S.conCuadrillas)
                 {
                     estado = Estado.CambioMaquinista;
@@ -450,7 +471,7 @@ namespace Linea0.Juego
             var col = Paleta.Hex(zona.color);
             P.MostrarJuego(true);
             P.LimpiarPuzzle();
-            P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora);
+            P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora, z);
             Marcador.Refrescar(P, S);
             MostrarPrioridad(false);
             // en las zonas con choque el boleto aparece recién al pasarse
@@ -536,7 +557,7 @@ namespace Linea0.Juego
             fallasPuzzle = 0;
             pistaNivel = 0;
             saltar = false;
-            if (p.Tipo == TipoPuzzle.SinNombre) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
+            if (EsSinNombre(p)) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15", 5);
             bool fin = false;
             Coroutine c = null;
             IEnumerator Envolver() { yield return Corrutinas.Plano(pz.Jugar()); fin = true; }
@@ -578,14 +599,18 @@ namespace Linea0.Juego
             }
             actual = null;
             P.LimpiarPuzzle();
-            if (p.Tipo == TipoPuzzle.SinNombre) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
+            if (EsSinNombre(p)) { coleccion.Add(("ℝ", Paleta.Irracionales)); DibujarColeccion(); }
         }
 
         bool ayudaAbierta, probadoVer;
 
+        /// <summary>La Estación sin nombre (√2). El mismo tipo de puzzle sirve para 1/3 = 0,333…,
+        /// pero ese es racional: no cambia el nombre de la zona ni gana ℝ.</summary>
+        static bool EsSinNombre(Puzzle p) => p.Tipo == TipoPuzzle.SinNombre && !p.Meta.EsRacional;
+
         static readonly Dictionary<TipoPuzzle, string> ComoSeUsa = new Dictionary<TipoPuzzle, string>
         {
-            { TipoPuzzle.Boletos, "Arrastra un boleto a la vía. Para volver, sácalo." },
+            { TipoPuzzle.Boletos, "Arrastra un boleto a la vía. Si tiene ×, elige cuántas veces. Para volver, sácalo." },
             { TipoPuzzle.Contar, "Toca a cada pasajero. El número que aparece es cuántos van." },
             { TipoPuzzle.Repartir, "Toca los pasajeros: suben por turno a cada vagón." },
             { TipoPuzzle.Divisor, "Elige en cuántas partes iguales se corta el tramo y cuántas avanza el tren. Después frena." },
@@ -618,21 +643,52 @@ namespace Linea0.Juego
                 var x = UI.Texto(caja, filas[i, 1], 38, Paleta.Texto, TextAnchor.UpperLeft, false);
                 UI.Ubicar(x.rectTransform, new Vector2(0.5f, 1), new Vector2(-620, -185 - i * 150), new Vector2(1240, 100), new Vector2(0, 1));
             }
-            bool cerrar = false, ver = false;
+            bool cerrar = false, ver = false, palabras = false;
             // "Ver cómo se hace" repite la guía del puzzle que estrena la herramienta (en los demás, la guía depende de otros valores)
             if (Linea0.Sala.Guia.Buscar(p.id) != null)
             {
                 var b = UI.CrearBoton(caja, "Ver cómo se hace", 40, Paleta.Racionales, () => ver = true);
-                UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(-220, 50), new Vector2(460, 96));
+                UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(440, 96));
             }
             var c = UI.BotonContorno(caja, "Cerrar", 40, () => cerrar = true);
-            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? 240 : 0, 50), new Vector2(300, 96));
+            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? 470 : 250, 50), new Vector2(300, 96));
+            var pal = UI.BotonContorno(caja, "Palabras del juego", 34, () => palabras = true);
+            UI.Ubicar(pal.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? -480 : -170, 50), new Vector2(400, 96));
             Captura("ayuda_" + p.id);
-            if (auto) { yield return null; yield return null; if (fallar && p.id == "1.4" && !probadoVer) { probadoVer = true; ver = true; } else cerrar = true; }
-            while (!cerrar && !ver) yield return null;
+            if (auto) { yield return null; yield return null; if (p.id == "2.3") yield return Glosario(p.zona); if (fallar && p.id == "1.4" && !probadoVer) { probadoVer = true; ver = true; } else cerrar = true; }
+            while (!cerrar && !ver)
+            {
+                if (palabras) { palabras = false; yield return Glosario(p.zona); }
+                yield return null;
+            }
             Destroy(v.gameObject);
             ayudaAbierta = false;
             if (ver) { Linea0.Sala.Guia.Repetir(p.id); reiniciar = true; }
+        }
+
+        /// <summary>Segunda ventana del "?": las palabras del juego que ya aparecieron (zona del puzzle o anteriores).</summary>
+        IEnumerator Glosario(int zona)
+        {
+            var lista = Linea0.Sala.Guia.Datos.glosario.Where(x => x.zona <= zona).ToList();
+            var v = P.Ventana(new Vector2(1600, 840));
+            var caja = v.GetChild(1);
+            var t = UI.Texto(caja, "Palabras del juego", 60, Paleta.Texto);
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(1400, 80));
+            for (int i = 0; i < lista.Count; i++)
+            {
+                float y = -190 - i * 72;
+                // la palabra va en negrita (el texto por defecto lo es) y la explicación al lado
+                var pal = UI.Texto(caja, lista[i].palabra, 40, Paleta.Enteros, TextAnchor.MiddleLeft);
+                UI.Ubicar(pal.rectTransform, new Vector2(0.5f, 1), new Vector2(-740, y), new Vector2(280, 64), new Vector2(0, 0.5f));
+                var def = UI.Texto(caja, lista[i].texto, 34, Paleta.Texto, TextAnchor.MiddleLeft, false);
+                UI.Ubicar(def.rectTransform, new Vector2(0.5f, 1), new Vector2(-440, y), new Vector2(1200, 64), new Vector2(0, 0.5f));
+            }
+            bool cerrar = false;
+            var c = UI.BotonContorno(caja, "Cerrar", 40, () => cerrar = true);
+            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(300, 96));
+            if (auto) { Captura("glosario"); yield return null; yield return null; cerrar = true; }
+            while (!cerrar) yield return null;
+            Destroy(v.gameObject);
         }
 
         int pistaNivel;
@@ -790,7 +846,7 @@ namespace Linea0.Juego
             var todas = S.registros.SelectMany(r => r.aciertosPrediccion).ToList();
             string pred = todas.Count > 0 ? (todas.Average()).ToString("0.0").Replace('.', ',') : "—";
             string pts = S.conCuadrillas ? string.Join("   ", Enumerable.Range(0, 4).Where(i => S.activas[i]).Select(i => Paleta.Letras[i] + ": " + S.puntos[i])) : "Sin cuadrillas";
-            var resumen = UI.Texto(raiz, "Predicciones correctas por viaje: " + pred + "   ·   Puntos  " + pts + "   ·   Tiempo: " + Mathf.RoundToInt(S.MinutosJugados) + " min", 34, Paleta.Texto, TextAnchor.MiddleCenter, false);
+            var resumen = UI.Texto(raiz, "Votos correctos en la vía tapada (de " + S.CuantasActivas + "): " + pred + "   ·   Puntos  " + pts + "   ·   Tiempo: " + Mathf.RoundToInt(S.MinutosJugados) + " min", 34, Paleta.Texto, TextAnchor.MiddleCenter, false);
             UI.Ubicar(resumen.rectTransform, new Vector2(0.5f, 0), new Vector2(0, 330), new Vector2(1800, 60));
 
             var cierre = UI.Texto(raiz, "Para conversar:  1. " + CargadorNiveles.Datos.preguntasCierre[0] + "\n2. " + CargadorNiveles.Datos.preguntasCierre[1] + "   3. " + CargadorNiveles.Datos.preguntasCierre[2], 34, Paleta.Enteros, TextAnchor.MiddleCenter, false);

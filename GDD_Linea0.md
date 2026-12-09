@@ -387,9 +387,9 @@ Si las pruebas pasan de 28 min con un curso típico, se acortan los textos de la
 | Operaciones con racionales (suma, multiplicación, división) | 3.5–3.8, 4.6–4.9, 6.5 |
 
 ### 9.4 Preguntas del control (entrada y salida)
-1. "Un expreso da 5 saltos de 3 desde el 0. ¿En qué estación queda?" · 1) 8 · 2) **15** · 3) 53 · 4) 2
+1. "¿Cuánto es 5 × 3?" · 1) 8 · 2) **15** · 3) 53 · 4) 2
 2. "Estás en el piso −1 del mall y subes 3 pisos. ¿En qué piso quedas?" · 1) −4 · 2) **2** · 3) 4 · 4) −2
-3. "Divides el tramo en 8 partes y avanzas 4. ¿Qué fracción es igual?" · 1) 1/4 · 2) 4/4 · 3) **1/2** · 4) 8/4
+3. "¿Qué fracción es igual a 4/8?" · 1) 1/4 · 2) 4/4 · 3) **1/2** · 4) 8/4
 4. "¿Cuál es igual a 3/10?" · 1) 3,10 · 2) **0,3** · 3) 0,03 · 4) 30
 5. "¿Cuál NO se puede escribir como fracción?" · 1) 0,5 · 2) −3 · 3) **√2** · 4) 0,333…
 6. "¿Cuánto es 6 − 2 × 3?" · 1) 12 · 2) **0** · 3) −12 · 4) 6
@@ -539,7 +539,7 @@ Una sola pantalla, sin scroll:
 - **Qué mide:** las mismas 6 preguntas al inicio y al final, más el reporte por zona.
 - **Si algo se traba:** "Saltar" (arriba a la derecha) pasa al siguiente puzzle y "?" explica el actual.
 - Botón **"Abrir la hoja para imprimir"**: abre `Linea0_Hoja_de_cuadrilla.pdf`, incluido en la build.
-- Pie: "Grupo BulletHelp: Darío Valdebenito, Bastián Allende y Alejandro Gómez".
+- Pie: "Grupo BulletHelp: Darío Valdebenito, Bastián Allendes y Alejandro Gómez".
 
 ### 12.9 Cómo sabremos que funciona
 - **Prueba de los 5 minutos:** una persona que nunca vio el juego, solo con el `.exe`, completa la Zona 0 y la Zona 1 sin preguntar nada. Se prueba con alguien de verdad antes de entregar.
@@ -588,7 +588,7 @@ Una sola pantalla, sin scroll:
 | 2.1 | 2 → −3 | `−1` rep ≤ 9 · la primera vez que el tren llega al 0 rebota en el muro; se toca el muro y se abre el túnel | "Voy al −3: dejé el auto en el estacionamiento del mall." | 2 − 5 = −3 | "−3 está 3 estaciones antes del cero: es un número negativo." |
 | 2.2 | 3 → −5 | `−8`, `+8`, `−3` · máx 1 | "En Punta Arenas había 3 °C y en la noche bajó 8 grados." | 3 − 8 = −5 | "Los negativos miden lo que está bajo cero." |
 | 2.3 | −3 → 4 | `+3`, `+4`, `−2`, `+6` · máx 2 | "Debo 3 lucas. Me pagan 3 y después 4." | −3 + 3 + 4 = 4 | "−3 y +3 se anulan: juntos dan cero." |
-| 2.4 | parte con `+5` y `−3` ya en la vía (posición 2) → 5 | (nada en la mano) · hay que **sacar** el `−3` | "Tenía 5 lucas y una deuda de 3. Me perdonaron la deuda." | 2 − (−3) = 5 | "Sacar algo negativo es como sumar." |
+| 2.4 | parte con `+5`, `−3` y `+2` ya en la vía (posición 4) → 7 | (nada en la mano) · hay que **decidir** qué boleto sacar; solo sacar el `−3` llega (cambio del 8 de diciembre: antes había un solo boleto posible) | "Voy a la 7, pero en la vía sobra un boleto." | 4 − (−3) = 7 | "Sacar algo negativo es como sumar." |
 | 2.5 | 0 → −6 | `3 saltos de (−2)`, `2 saltos de (−2)`, `+6` · máx 1 | "Bajo 3 veces 2 pisos en el ascensor." | 3 × (−2) = −6 | "Repetir un salto hacia atrás también es multiplicar." |
 | 2.6 | Sin vía | `−4 − 3 = ?` · **−7** · −1 · 1 · 7 | | | |
 
@@ -608,19 +608,26 @@ Una sola pantalla, sin scroll:
 | 4.2 | 0 → 0,35 | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Me bajo en 0,35. Ni un poquito antes." | 3 × 0,1 + 5 × 0,01 = 0,35 | "Cada cifra después de la coma es un tamaño de salto." |
 | 4.3 | 0 → letrero "¼" | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Compré ¼ de kilo de pan. ¿Cuánto marca la pesa?" | 2 × 0,1 + 5 × 0,01 = 0,25 = ¼ | "¼ y 0,25 son el mismo lugar con dos nombres." |
 | 4.4 | 1,5 → 2,25 | `+0,75`, `−0,2`, `+2,1` · máx 1 | "Llevo 1,5 km caminando y me faltan 0,75." | 1,5 + 0,75 = 2,25 | "Se suman las cifras del mismo tamaño de salto." |
-| 4.5 | Sin vía | `0,5 + 0,25 = ?` · 0,30 · **0,75** · 0,525 · 7,5 | | | |
+| 4.5 | Estación sin nombre (sin puntaje) | lupa con guion · 0 → letrero "1/3" | "Me bajo en la parada 1/3. ¿Cuánto marca en decimales?" | 1/3 = 0,333… | "0,333… nunca termina, pero igual es una fracción: 1/3." (decimal periódico) |
+| 4.6 | Sin vía | `0,5 + 0,25 = ?` · 0,30 · **0,75** · 0,525 · 7,5 | | | |
 
 **Zona 5 · Hora punta (operaciones combinadas)** · Boleto nuevo: el **expreso** `3 saltos de 4` · "Un solo boleto que repite el salto."
 | Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
 |---|---|---|---|---|---|
-| 5.1 | 0 → 14 | `+2`, `3 saltos de 4`, `+3` · máx 2 | "Hora punta: llévame a la 14." | 2 + 3 × 4 = 14 | "3 × 4 es un solo boleto: se calcula entero antes de sumar." |
-| 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
-| 5.3 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
-| 5.4 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
+| 5.1 | 0 → 14 | `+2`, `+3`, `3 saltos de 4` · máx 2 | "Hora punta: llévame a la 14." | 2 + 3 × 4 = 14 | "3 × 4 es un solo boleto: se calcula entero antes de sumar." |
+| 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Voy a la 20. Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
+| 5.3 | 0 → 2 | `4 saltos de 1/2`, `3 saltos de 1/2`, `+1/4` · máx 1 | "Otro pasajero: me bajo en la 2." | 4 × 1/2 = 2 | "4 saltos de 1/2 llegan a 2: 4 × 1/2 = 2." |
+| 5.4 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
+| 5.5 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
+| 5.6 | Sin vía (ronda final) | `−1,5 + 0,75 = ?` · **−0,75** · 0,75 · −2,25 · 2,25 | | | |
+| 5.7 | Sin vía (ronda final) | `−2 × (0,5 + 1/4) = ?` · **−1,5** · −0,75 · 1,5 · −0,5 | | | |
+| 5.8 | Estación sin nombre | √2 · un boleto que nunca llega exacto | | | |
+
+Los boletos repetibles (los de "rep ≤ n") ya no se sueltan de a uno: al tocarlos se abre una ventanita "¿Cuántas veces lo usas?" con − y +, y el botón Soltar pone todas las copias de una vez. Si el boleto ya está en la vía no se pueden agregar más copias: hay que sacarlo, y al sacarlo sale completo.
 
 `4 viajes de (2 + 3)` es un tipo de boleto nuevo ("viaje"): el tren hace `+2` y `+3` cuatro veces seguidas. Vale (2 + 3) × 4.
 
-**Cierre · Estación sin nombre (reales, 30 s, sin puntaje):** aparece una estación entre 1 y 2. El tren prueba solo con boletos de ½, ¼, 0,1 y 0,01 y nunca llega exacto: el contador muestra 1,4 → 1,41 → 1,414 → 1,4142… Central: "Hay puntos de la vía que ningún boleto alcanza, como √2 = 1,41421… Son los irracionales. Con ellos la recta queda completa: los números reales." Después viene el control de salida y el final.
+**Cierre · Estación sin nombre (reales, 30 s, sin puntaje; es el puzzle 5.9):** aparece una estación entre 1 y 2. El tren prueba solo con boletos de ½, ¼, 0,1 y 0,01 y nunca llega exacto: el contador muestra 1,4 → 1,41 → 1,414 → 1,4142… Central: "Hay puntos de la vía que ningún boleto alcanza, como √2 = 1,41421… Son los irracionales. Con ellos la recta queda completa: los números reales." Después viene el control de salida y el final.
 
 ### 13.3 Guías (reemplazan las de la sección 12 para Boletos)
 | Cuándo | Objetivo | Texto |
@@ -629,9 +636,9 @@ Una sola pantalla, sin scroll:
 | 0.1 | el `+2` (gesto arrastrar hasta la vía) | "Arrastra el boleto hasta la vía. El tren salta." |
 | 0.1 | el contador | "Mira: 0 + 2 = 2. Así se escribe lo que hiciste." |
 | 0.2, si se pasa | el último boleto de la vía | "Te pasaste. Saca un boleto y el tren vuelve." |
-| 1.1 | el `+1` | "Este boleto se puede usar varias veces. Suéltalo hasta llegar." |
+| 1.1 | el `+1` | "Toca el boleto y elige cuántas veces usarlo para llegar." |
 | 1.3, al llegar | el contador | "Tres saltos iguales se escriben 3 × 4." |
-| 2.4 | el `−3` en la vía | "Saca el −3 de la vía y mira qué pasa." |
+| 2.4 | el destino | "Puedes sacar boletos de la vía. ¿Cuál sobra para llegar aquí?" (no dice cuál, para que el jugador decida) |
 | 5.2 | el boleto `4 viajes de (2 + 3)` | "Este boleto repite completo el viaje de adentro." |
 | Primer Sin vía | la cuenta | "Aquí la vía está tapada. Resuelve con números y después el tren comprueba." |
 
@@ -694,3 +701,13 @@ Abrir ─► 0.1 y 0.2 con guía ─► ¿Con el curso o solo?
 ─► Zonas 1 a 5: [ choque o tarjeta ─► puzzles (soltar, sacar, llegar) ─► Sin vía ]
 ─► Estación sin nombre (√2) ─► control de salida ─► Final
 ```
+
+### 13.5 Ajustes de aprendizaje (9 de diciembre)
+- **Ronda final sin lo que no se enseñó:** salen los Sin vía de `1/2 × 2/3` y `3/4 : 1/2`; el juego nunca enseña a multiplicar ni dividir fracciones.
+- **Paso intermedio en la zona 5:** nuevo 5.3 con expresos de fracciones (`4 saltos de 1/2`) antes del que mezcla negativos; la zona queda 5.1 a 5.8.
+- **Demostración antes de pedir:** en 1.1, 2.1, 3.1, 4.1 y 5.1 el tren prueba el boleto nuevo (campo `demo`) y vuelve al inicio; nunca llega a la meta.
+- **El error explica qué hacer:** "Te pasaste por N: saca un boleto." y la primera vez que se pasa aparece sola la flecha "sobran N", sin contar como pista.
+- **Resumen al cerrar cada zona:** ventana con un ánimo (`animo`, en el color de la zona), "Lo que aprendiste", la regla y un ejemplo grande; textos originales de 12 palabras o menos.
+- **Menos cosas al principio:** en las zonas 0 y 1 no se ven el reloj ni la colección de boletos; aparecen desde la zona 2.
+- **Mini glosario en el "?":** botón "Palabras del juego" con las palabras de la zona actual y las anteriores (`glosario` en `guias.json`).
+- **Tutorial "Antes de empezar":** láminas cortas por modo (6 del curso, 5 del solo, arreglo `tutorial` en `guias.json`), una vez por modo; "Volver a mostrar las guías" lo reinicia y "Para el profe" tiene un botón "Ver tutorial".

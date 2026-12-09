@@ -26,6 +26,10 @@ public class GuiasTests
         string[] claves = { "0.1", "0.2", "1.1", "1.3", "2.1", "2.4", "5.2" };
         CollectionAssert.AreEquivalent(claves, Guia.Datos.guias.Select(g => g.clave).ToArray());
         Assert.AreEqual(3, Guia.Buscar("0.1").pasos.Length);
-        Assert.AreEqual(7, Guia.Datos.avisos.Length);
+        Assert.AreEqual(8, Guia.Datos.avisos.Length); // 7 del GDD + el de la votación del Sin vía
+        // desde el 9 de diciembre guias.json también trae el mini glosario del "?" y el tutorial "Antes de empezar"
+        Assert.AreEqual(7, Guia.Datos.glosario.Length);
+        Assert.AreEqual(6, Guia.Datos.tutorial.Count(t => t.modo == "curso"));
+        Assert.AreEqual(5, Guia.Datos.tutorial.Count(t => t.modo == "solo"));
     }
 }

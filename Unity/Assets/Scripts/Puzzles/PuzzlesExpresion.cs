@@ -97,6 +97,8 @@ namespace Linea0.Puzzles
             PrepararVia(false);
             V.salida = null; V.Redibujar();
             Pedido();
+            if (G.S.conCuadrillas && !P.sinPuntos) { yield return Votar(); yield break; }
+            // modo Solo: el jugador elige; si se equivoca, mira la comprobación y vuelve a intentar
             var s = new Senal();
             while (true)
             {
@@ -118,6 +120,46 @@ namespace Linea0.Puzzles
                 V.LimpiarArcos(); UI.Limpiar(V.capaEncima); V.destinoIluminado = false;
                 PrepararVia(false); V.salida = null; V.Redibujar();
             }
+        }
+
+        /// <summary>
+        /// Modo curso (GDD 13.4, punto 7): votan todas las cuadrillas a la vez, el tren comprueba
+        /// y el maquinista marca las que acertaron (+1 cada una). No hay segundo intento:
+        /// la respuesta ya se vio, así que repetir no mediría nada.
+        /// </summary>
+        IEnumerator Votar()
+        {
+            Tapar();
+            Anclas.Poner("mantencion", letrero);
+            yield return Guia.Aviso(G, "sinvia");
+
+            // 1. las 4 alternativas grandes, solo para mirar: el voto es con los dedos
+            botones = Alternativas.Crear(Pa.panel, P.alternativas, null, new Vector2(0.5f, 0.5f), new Vector2(0, -6), 390, 130);
+            var rts = new RectTransform[botones.Count];
+            for (int i = 0; i < rts.Length; i++) rts[i] = botones[i].rt;
+            Anclas.Poner("alternativas", rts);
+            yield return Votacion.Votar(G, P.id);
+
+            // 2. se levanta el letrero y el tren comprueba
+            yield return Ease.Durante(0.6f, t => letrero.anchoredPosition = new Vector2(0, t * 900));
+            Object.Destroy(letrero.gameObject);
+            yield return Comprobar();
+            for (int i = 0; i < botones.Count; i++) UI.Atenuar(botones[i], Paleta.Cuadrillas[i], i != P.correcta);
+            botones[P.correcta].rt.localScale = Vector3.one * 1.06f;
+            yield return Llegada();
+
+            // 3. el maquinista marca quién votó por la correcta
+            var acertaron = new List<int>();
+            yield return QuienPredijo.Correr(G, R, true, acertaron);
+            intento = 1; R.intentos++;
+            R.logrado = true;
+            R.primerIntento = acertaron.Count * 2 >= G.S.CuantasActivas; // acertó al menos la mitad del curso
+            string puntos;
+            if (acertaron.Count == 0) puntos = "";
+            else if (acertaron.Count == G.S.CuantasActivas) puntos = "+1 para todas";
+            else puntos = "+1: " + string.Join(" ", acertaron.Select(i => Paleta.Letras[i]));
+            yield return Cartel(true, UI.M(P.cuentaEscrita), P.fraseNombre, puntos, "Siguiente");
+            BorrarBotones();
         }
 
         void Tapar()

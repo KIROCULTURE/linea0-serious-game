@@ -2,28 +2,29 @@
 
 Lee esto completo y después `GDD_Linea0.md`. El GDD manda en diseño y contenido; este archivo manda en lo técnico y en cómo trabajar.
 
-## Empieza aquí (estado al 8 de diciembre de 2026)
+## Empieza aquí (estado al 9 de diciembre de 2026)
 Si llegas nuevo al proyecto (por ejemplo, el Claude de Bastián), lee esta sección antes que nada. Lo que viene después ("Fase 3", las rondas con horario, "Fase 2" y "Reglas de trabajo nocturno") es el historial de la semana de entrega: los horarios, "se presenta mañana" y "trabaja de corrido sin preguntar" ya no valen. Las reglas 2 a 8 siguen valiendo. La 1 cambia: si algo es de diseño o de contenido, pregunta antes de decidir.
 
-**Qué es.** Línea 0 es un serious game de matemática para 1° medio (Mineduc, Unidad 1, OA 1: naturales, enteros, racionales, decimales y reales). La recta numérica es una línea de metro: cada estación es un número y el jugador lleva pasajeros soltando boletos sobre la vía. Se juega en un PC con proyector, con el curso en cuadrillas por turnos, o con una sola persona. Lo hizo BulletHelp (Alejandro "KIRO" Gómez, Darío Valdebenito y Bastián Allende) para la UGM, y se presentó el 27 de noviembre.
+**Qué es.** Línea 0 es un serious game de matemática para 1° medio (Mineduc, Unidad 1, OA 1: naturales, enteros, racionales, decimales y reales). La recta numérica es una línea de metro: cada estación es un número y el jugador lleva pasajeros soltando boletos sobre la vía. Se juega en un PC con proyector, con el curso en cuadrillas por turnos, o con una sola persona. Lo hizo BulletHelp (Alejandro "KIRO" Gómez, Darío Valdebenito y Bastián Allendes) para la UGM, y se presentó el 27 de noviembre.
 
-**Última versión.** `main` en el commit `e8eb07c` ("R_UnaMecanica 0922: avance") es lo que se presentó. La build de esa versión está en `Builds/R_UnaMecanica_0922/Linea0_R_UnaMecanica_0922.zip`: se descomprime completo y se abre `Juego/Linea0.exe`. Tiene 28 puzzles; los 56 tests están en verde y la prueba `-auto` corre sin excepciones.
+**Última versión.** `main` en el commit `e8eb07c` ("R_UnaMecanica 0922: avance") es lo que se presentó. La build de esa versión está en `Builds/R_UnaMecanica_0922/Linea0_R_UnaMecanica_0922.zip`: se descomprime completo y se abre `Juego/Linea0.exe`. Tiene 28 puzzles; los 56 tests están en verde y la prueba `-auto` corre sin excepciones. La rama `votacion-sin-via` ya tiene 32 puzzles (4.5 periódico, un 5.3 nuevo de expresos con fracciones, ronda final 5.6 y 5.7 y la Estación sin nombre como 5.8), elegir copias de boletos repetibles, demostración del boleto nuevo, resumen al cerrar cada zona, glosario, tutorial y los 57 tests en verde. Lo hecho y lo pendiente está en `ESTADO.md`.
 
 **Cómo se juega hoy.** Una sola mecánica (GDD, sección 13): soltar boletos sobre la vía. El tren salta al instante, sacar un boleto deshace el salto y la cuenta se escribe sola. Hay zonas 0 a 5 y cada una suma un boleto nuevo; las zonas cierran con un "Sin vía" (la misma cuenta, sin la vía). El menú de pausa (botón Menú o Esc) está en todo el juego.
 
 **Dónde está cada cosa.**
 - `GDD_Linea0.md`: diseño y contenido. La sección 13 manda sobre las anteriores.
+- `ESTADO.md`: lista de lo hecho y lo pendiente de la rama `votacion-sin-via`.
 - `AVANCE.md`: qué trae cada build, qué quedó pendiente y las decisiones que se tomaron.
 - `Unity/`: el proyecto, en Unity 6000.5.3f1. La escena es `Assets/Scenes/Main.unity` (si no está: `Tools > Línea 0 > Generar escena`); la vía, el tren y la interfaz se arman por código al iniciar.
 - `Unity/Assets/Resources/niveles.json` y `guias.json`: los puzzles y los textos de la guía, editables sin tocar código.
 - `Imprimibles/`: la hoja de cuadrilla. `Presentacion/`: cómo abrir el juego y el guion para presentarlo. `docs/`: el programa de matemática, las maquetas y las capturas.
 - Las builds no van en git (`.gitignore`), salvo la de la versión presentada. Las anteriores están en los releases del repo.
 
-**Cómo probar.** Tests en `Window > General > Test Runner > EditMode`, o por consola (sección Unity, más abajo). Build con `Tools > Línea 0 > Build Windows`. Sobre la build, `Linea0.exe -auto` juega todo solo; también existen `-auto -fallar`, `-auto -solo`, `-auto -demo` y `-capturas <carpeta>`.
+**Cómo probar.** Tests en `Window > General > Test Runner > EditMode`, o por consola (sección Unity, más abajo). Build con `Tools > Línea 0 > Build Windows`. Sobre la build, `Linea0.exe -auto` juega todo solo; también existen `-auto -fallar`, `-auto -solo`, `-auto -demo` y `-capturas <carpeta>`. Jugando, F9 salta el puzzle y Shift+F9 muestra un panel con los datos del puzzle (`Juego/Depuracion.cs`).
 
 **Lo que quedó pendiente** (detalle en `AVANCE.md`):
-- No se probó a mano con mouse real; todo se verificó con la prueba automática.
-- Falta la votación nueva del "Sin vía".
+- La prueba a mano con mouse se hizo el 8 de diciembre (zonas 0 a 2, pausa, Opciones y Elegir zona) y no hubo errores. Las zonas 3 a 5 solo se probaron con `-auto`.
+- La votación nueva del "Sin vía" está en la rama `votacion-sin-via`, esperando revisión.
 - El juego no tiene sonido: kenney.nl bloqueó la descarga automática.
 - Opciones y Elegir zona no tienen prueba automática.
 

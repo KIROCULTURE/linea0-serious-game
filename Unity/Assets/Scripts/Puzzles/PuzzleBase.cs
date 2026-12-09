@@ -148,6 +148,7 @@ namespace Linea0.Puzzles
             UI.Ubicar(b.rt, new Vector2(1, 0), new Vector2(-30, 26), new Vector2(330, 100), new Vector2(1, 0));
             Anclas.Poner(bien ? "cuenta" : "cartel", raiz);
             G.Captura(P.id + (bien ? "_acierto" : "_falla"));
+            if (!bien) Sonido.Error();
             if (!bien) yield return Guia.Aviso(G, "falla");
             if (bien) yield return Guia.Pasos(G, P.id, a => a == "cuenta" ? ((System.Func<bool>, System.Action)?)(null, null) : null);
             if (G.auto) { yield return Ease.Pausa(0.4f); s.Dar(); }
@@ -170,6 +171,7 @@ namespace Linea0.Puzzles
         protected IEnumerator Llegada()
         {
             T.Puertas(true);
+            Sonido.Llegar();
             V.destinoIluminado = true;
             V.Redibujar();
             // baja el pasajero y camina al andén

@@ -15,14 +15,15 @@ public class NivelesTests
         "0.1", "0.2", "1.1", "1.2", "1.3", "1.4", "1.5",
         "2.1", "2.2", "2.3", "2.4", "2.5", "2.6",
         "3.1", "3.2", "3.3", "3.4", "3.5",
-        "4.1", "4.2", "4.3", "4.4", "4.5",
-        "5.1", "5.2", "5.3", "5.4", "5.5"
+        "4.1", "4.2", "4.3", "4.4", "4.5", "4.6",
+        "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8"
     };
 
     // Respuesta correcta según el GDD (no solo el índice).
     static readonly Dictionary<string, string> RespuestaGdd = new Dictionary<string, string>
     {
-        { "1.5", "15" }, { "2.6", "−7" }, { "3.5", "3/4" }, { "4.5", "0,75" }, { "5.4", "−1" }
+        { "1.5", "15" }, { "2.6", "−7" }, { "3.5", "3/4" }, { "4.6", "0,75" }, { "5.5", "−1" },
+        { "5.6", "−0,75" }, { "5.7", "−1,5" }
     };
 
     [Test] public void TodosLosPuzzlesDelGdd()
@@ -98,6 +99,19 @@ public class NivelesTests
         }
     }
 
+    [Test] public void LaDemostracionNuncaEsLaSolucion()
+    {
+        // la demo suelta el último boleto de la mano; no puede dejar al tren en la meta
+        foreach (var p in D.puzzles.Where(x => x.demo > 0))
+        {
+            var b = p.mano[p.mano.Length - 1];
+            var pos = p.Inicio;
+            for (int k = 0; k < p.demo; k++) pos = b.Aplicar(pos);
+            Assert.AreNotEqual(p.Meta.Valor, pos, p.id + ": la demo llega a la meta");
+            Assert.IsTrue(p.demo <= b.Copias, p.id + ": la demo usa más copias de las que hay");
+        }
+    }
+
     [Test] public void AntesDelChoqueNoSeLlega()
     {
         foreach (var p in D.puzzles.Where(x => x.manoChoque != null && x.manoChoque.Length > 0))
@@ -115,10 +129,13 @@ public class NivelesTests
 
     [Test] public void En24SeSacaElNegativo()
     {
+        // la vía parte con +5, −3 y +2 (el tren en 4); hay que decidir cuál sacar: solo sacar el −3 llega a 7
         var p = CargadorNiveles.Puzzle("2.4");
         var t = p.Todos;
-        Assert.AreEqual(R("2"), t[1].Aplicar(t[0].Aplicar(p.Inicio)));
-        Assert.AreEqual(R("5"), t[0].Aplicar(p.Inicio));
+        Assert.AreEqual(R("4"), t[2].Aplicar(t[1].Aplicar(t[0].Aplicar(p.Inicio))));
+        Assert.AreEqual(R("7"), t[2].Aplicar(t[0].Aplicar(p.Inicio)));
+        Assert.AreNotEqual(R("7"), t[2].Aplicar(t[1].Aplicar(p.Inicio)), "sacar el +5 no llega");
+        Assert.AreNotEqual(R("7"), t[1].Aplicar(t[0].Aplicar(p.Inicio)), "sacar el +2 no llega");
     }
 
     [Test] public void SinViaYJerarquia()
@@ -137,7 +154,7 @@ public class NivelesTests
         }
         foreach (var p in DeTipo(TipoPuzzle.Jerarquia))
             Assert.AreEqual(R(p.meta), Expresion.EvaluarJerarquia(p.expresion), p.id);
-        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("5.4").expresion));
+        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("5.5").expresion));
     }
 
     [Test] public void Serpiente()

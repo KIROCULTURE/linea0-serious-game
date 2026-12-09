@@ -1,5 +1,47 @@
 # AVANCE — Línea 0
 
+## 9 de diciembre · aprendizaje
+- Ronda final sin multiplicar ni dividir fracciones (se sacaron `1/2 × 2/3` y `3/4 : 1/2`). Zona 5 renumerada: 5.1 a 5.8, con un 5.3 nuevo de expresos de fracciones (`4 saltos de 1/2`). En el 5.1 el expreso pasó al final de la mano.
+- `Puzzle.demo`: antes de pedir, el tren prueba el boleto nuevo (1.1, 2.1, 3.1, 4.1 y 5.1). Un test comprueba que la demo no llegue a la meta.
+- "Te pasaste por N: saca un boleto." y la primera vez que se pasa se enciende sola la flecha de la pista 1, sin sumar a las pistas.
+- Resumen al cerrar cada zona (`Zona.animo`, `Zona.resumen`, `Zona.resumenEjemplo`): el ánimo va arriba, en el color de la zona; después "Lo que aprendiste", la regla y el ejemplo. Los textos entran al test de 12 palabras.
+- Zonas 0 y 1 sin reloj ni colección de boletos arriba.
+- Glosario en el "?" (`glosario` en `guias.json`) y tutorial "Antes de empezar" por modo (`tutorial` en `guias.json`, láminas reutilizadas de `ComoJugar.cs`). "Para el profe" tiene "Ver tutorial".
+- Pauta `Presentacion/PRUEBA_CON_ESTUDIANTES.md` y `ESTADO.md` con lo hecho y lo pendiente.
+- Probado: 57 tests y los 4 modos `-auto` a 1366×768 sin excepciones. Se revisaron las capturas de la demo, el resumen, el glosario, el 5.3 nuevo, la zona 0 y los tutoriales.
+- Pendiente: nada de esto se probó a mano con mouse ni con estudiantes; falta el silbato de la llegada limpia y devolver el contexto real a 2.2 y 2.3 (ver `ESTADO.md`).
+
+## 9 de diciembre · sonido
+- 6 sonidos de Kenney "Interface Sounds" (CC0) en `Resources/Sonidos`, con su licencia y anotados en `CREDITOS.md`.
+- `Vista/Sonido.cs`: clic en todos los botones, soltar y sacar boletos, llegar a la estación, error (pasarse, chocar con el muro, falla) y boleto nuevo. Nada depende de oírlos.
+- Música de fondo: "Happy Clappy Loop" de OwlishMedia (CC0, OpenGameArt) en `Resources/Musica`, en loop. Baja a la mitad mientras hay una guía o la pausa, con cambios suaves.
+- Opciones tiene dos barras de volumen (`Vista/BarraVolumen.cs`): "Música" (parte en 50 %, con techo para que nunca tape los efectos) y "Efectos" (parte en 100 %). 0 % apaga. Quedan guardadas en el PC.
+- Probado: 56 tests y `-auto -fallar` sin excepciones.
+
+## 8 de diciembre · prueba con mouse y votación del Sin vía (rama `votacion-sin-via`)
+- **Prueba a mano con mouse** sobre la build 0922 (ventana 1366×768): arrastrar y tocar boletos, sacarlos, Esc y botón Menú, muro y túnel de 2.1, sacar el −3 en 2.4, Opciones y Elegir zona. Todo responde y no hubo errores.
+- **Votación nueva del Sin vía** (GDD 13.4, punto 7), solo en el modo curso:
+  - Se ven la cuenta y las 4 alternativas. Un cartel pide que todas las cuadrillas voten con 1 a 4 dedos; el maquinista toca Comprobar (o Espacio).
+  - Se levanta el letrero, el tren comprueba y se destaca la alternativa correcta.
+  - El maquinista marca quién votó por la correcta, también la de turno: +1 cada una. Aviso nuevo `votacion` en `guias.json`.
+  - No hay segundo intento: la respuesta ya se vio. En el modo solo sigue igual (elegir y reintentar).
+  - Reporte: "Votos correctos en la vía tapada (de 4)". El "1er intento" de un Sin vía cuenta si acertó al menos la mitad de las cuadrillas.
+- Probado: 56 tests (el de avisos ahora espera 8) y `-auto`, `-auto -fallar`, `-auto -demo` y `-auto -solo` a 1366×768, sin excepciones.
+- **2.4 con decisión:** la vía parte con `+5 −3 +2` (el tren en 4) y la meta es 7. El jugador tiene que decidir qué boleto sacar; solo sacar el `−3` llega (`4 − (−3) = 7`). La guía ya no dice cuál sacar. Cambiados `niveles.json`, `guias.json`, el GDD (13.2 y 13.3) y el test `En24SeSacaElNegativo`. Probado con `-auto -fallar`.
+- **Teclas de depuración** (`Juego/Depuracion.cs`): F9 salta el puzzle sin preguntar; Shift+F9 abre o cierra un panel arriba a la izquierda con estado, modo, turno, puntos, id, meta, solución, intentos y pistas. Funcionan también en la build. Probadas a mano.
+- **Pendiente 5 cerrado:** la lupa y el divisor de 5.1/5.2 eran de los puzzles viejos de Compás y Rueda, que ya no se juegan (GDD 13.1). Las frases largas las cubre el test de 12 palabras.
+- **Accesibilidad y jugabilidad (arreglado después de la prueba con mouse):**
+  - La tarjeta de llegada muestra la cuenta real, en el orden que hizo el jugador (0.2 ya no dice `0 + 2 + 3` si hizo `0 + 3 + 2`).
+  - El mensaje dice "Te faltan N hacia adelante/atrás" desde el inicio.
+  - El aviso de la resta se movió arriba a la derecha y la etiqueta del arco del muro de 2.1 ya no se encima.
+  - Quitadas las opciones muertas: "Apuesta del andén" (Opciones) y "Con refuerzo" (Elegir zona).
+  - Elegir copias: los boletos repetibles abren la ventanita "¿Cuántas veces lo usas?" (`Vista/SelectorCopias.cs`) y se sueltan todas las copias de una vez. Si ya están en la vía no se agregan más; al sacarlos salen completos. El muro del cero deshace todo lo soltado. Guía 1.1 nueva.
+  - Control de entrada sin jerga: "¿Cuánto es 5 × 3?" y "¿Qué fracción es igual a 4/8?".
+  - Decimal periódico: 4.5 nuevo (estación sin nombre con 1/3 = 0,333…); el Sin vía pasa a 4.6.
+  - Ronda final de Zona 5: Sin vía 5.5 a 5.8 (−1,5 + 0,75; 1/2 × 2/3; 3/4 : 1/2; −2 × (0,5 + 1/4)); la Estación sin nombre (√2) pasa a 5.9. Ahora son 33 puzzles.
+  - Probado: 56 tests en verde y los 4 modos `-auto` a 1366×768 sin excepciones; capturas revisadas. El selector no sale en `-auto` (suelta directo), así que se prueba a mano.
+- Sin arreglar todavía: en el Sin vía del modo solo, la cuenta regresiva tapa la ecuación.
+
 ## Ronda 4 · Linea0_R_UnaMecanica_0922.zip (la actual)
 - Textos de pantalla nuevos en `niveles.json` y `guias.json`; el 2.2 ya no muestra °C. Sin cambios de código.
 - Probado: 56 tests (incluido el de 12 palabras, ningún texto se acortó) y `-auto` con los 28 puzzles, sin excepciones. Sin capturas ni prueba con mouse. Respaldo: la de las 08:16.
