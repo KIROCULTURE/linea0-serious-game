@@ -673,10 +673,10 @@ namespace Linea0.Juego
             var v = P.Ventana(new Vector2(1600, 840));
             var caja = v.GetChild(1);
             var t = UI.Texto(caja, "Palabras del juego", 60, Paleta.Texto);
-            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1400, 80));
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(1400, 80));
             for (int i = 0; i < lista.Count; i++)
             {
-                float y = -160 - i * 72;
+                float y = -190 - i * 72;
                 // la palabra va en negrita (el texto por defecto lo es) y la explicación al lado
                 var pal = UI.Texto(caja, lista[i].palabra, 40, Paleta.Enteros, TextAnchor.MiddleLeft);
                 UI.Ubicar(pal.rectTransform, new Vector2(0.5f, 1), new Vector2(-740, y), new Vector2(280, 64), new Vector2(0, 0.5f));
