@@ -16,14 +16,14 @@ public class NivelesTests
         "2.1", "2.2", "2.3", "2.4", "2.5", "2.6",
         "3.1", "3.2", "3.3", "3.4", "3.5",
         "4.1", "4.2", "4.3", "4.4", "4.5", "4.6",
-        "5.1", "5.2", "5.3", "5.4", "5.5", "5.8", "5.9"
+        "5.1", "5.2", "5.3", "5.4", "5.5", "5.6", "5.7", "5.8"
     };
 
     // Respuesta correcta según el GDD (no solo el índice).
     static readonly Dictionary<string, string> RespuestaGdd = new Dictionary<string, string>
     {
-        { "1.5", "15" }, { "2.6", "−7" }, { "3.5", "3/4" }, { "4.6", "0,75" }, { "5.4", "−1" },
-        { "5.5", "−0,75" }, { "5.8", "−1,5" }
+        { "1.5", "15" }, { "2.6", "−7" }, { "3.5", "3/4" }, { "4.6", "0,75" }, { "5.5", "−1" },
+        { "5.6", "−0,75" }, { "5.7", "−1,5" }
     };
 
     [Test] public void TodosLosPuzzlesDelGdd()
@@ -141,7 +141,7 @@ public class NivelesTests
         }
         foreach (var p in DeTipo(TipoPuzzle.Jerarquia))
             Assert.AreEqual(R(p.meta), Expresion.EvaluarJerarquia(p.expresion), p.id);
-        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("5.4").expresion));
+        Assert.AreEqual(R("2"), Expresion.EvaluarIzqDer(CargadorNiveles.Puzzle("5.5").expresion));
     }
 
     [Test] public void Serpiente()
