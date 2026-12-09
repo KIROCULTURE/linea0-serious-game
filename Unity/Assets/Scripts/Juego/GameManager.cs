@@ -89,6 +89,7 @@ namespace Linea0.Juego
         void Update()
         {
             TeclaPausa();
+            TeclasDebug(); // F9 y Shift+F9 (Depuracion.cs)
             if (Screen.fullScreen != eraCompleta) { eraCompleta = Screen.fullScreen; AjustarVentana(); }
             // la pista parpadea tras 2 fallas
             if (P != null && P.pista != null)
