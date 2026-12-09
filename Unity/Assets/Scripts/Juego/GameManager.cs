@@ -629,21 +629,52 @@ namespace Linea0.Juego
                 var x = UI.Texto(caja, filas[i, 1], 38, Paleta.Texto, TextAnchor.UpperLeft, false);
                 UI.Ubicar(x.rectTransform, new Vector2(0.5f, 1), new Vector2(-620, -185 - i * 150), new Vector2(1240, 100), new Vector2(0, 1));
             }
-            bool cerrar = false, ver = false;
+            bool cerrar = false, ver = false, palabras = false;
             // "Ver cómo se hace" repite la guía del puzzle que estrena la herramienta (en los demás, la guía depende de otros valores)
             if (Linea0.Sala.Guia.Buscar(p.id) != null)
             {
                 var b = UI.CrearBoton(caja, "Ver cómo se hace", 40, Paleta.Racionales, () => ver = true);
-                UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(-220, 50), new Vector2(460, 96));
+                UI.Ubicar(b.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(440, 96));
             }
             var c = UI.BotonContorno(caja, "Cerrar", 40, () => cerrar = true);
-            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? 240 : 0, 50), new Vector2(300, 96));
+            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? 470 : 250, 50), new Vector2(300, 96));
+            var pal = UI.BotonContorno(caja, "Palabras del juego", 34, () => palabras = true);
+            UI.Ubicar(pal.rt, new Vector2(0.5f, 0), new Vector2(Linea0.Sala.Guia.Buscar(p.id) != null ? -480 : -170, 50), new Vector2(400, 96));
             Captura("ayuda_" + p.id);
-            if (auto) { yield return null; yield return null; if (fallar && p.id == "1.4" && !probadoVer) { probadoVer = true; ver = true; } else cerrar = true; }
-            while (!cerrar && !ver) yield return null;
+            if (auto) { yield return null; yield return null; if (p.id == "2.3") yield return Glosario(p.zona); if (fallar && p.id == "1.4" && !probadoVer) { probadoVer = true; ver = true; } else cerrar = true; }
+            while (!cerrar && !ver)
+            {
+                if (palabras) { palabras = false; yield return Glosario(p.zona); }
+                yield return null;
+            }
             Destroy(v.gameObject);
             ayudaAbierta = false;
             if (ver) { Linea0.Sala.Guia.Repetir(p.id); reiniciar = true; }
+        }
+
+        /// <summary>Segunda ventana del "?": las palabras del juego que ya aparecieron (zona del puzzle o anteriores).</summary>
+        IEnumerator Glosario(int zona)
+        {
+            var lista = Linea0.Sala.Guia.Datos.glosario.Where(x => x.zona <= zona).ToList();
+            var v = P.Ventana(new Vector2(1600, 840));
+            var caja = v.GetChild(1);
+            var t = UI.Texto(caja, "Palabras del juego", 60, Paleta.Texto);
+            UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -70), new Vector2(1400, 80));
+            for (int i = 0; i < lista.Count; i++)
+            {
+                float y = -160 - i * 72;
+                // la palabra va en negrita (el texto por defecto lo es) y la explicación al lado
+                var pal = UI.Texto(caja, lista[i].palabra, 40, Paleta.Enteros, TextAnchor.MiddleLeft);
+                UI.Ubicar(pal.rectTransform, new Vector2(0.5f, 1), new Vector2(-740, y), new Vector2(280, 64), new Vector2(0, 0.5f));
+                var def = UI.Texto(caja, lista[i].texto, 34, Paleta.Texto, TextAnchor.MiddleLeft, false);
+                UI.Ubicar(def.rectTransform, new Vector2(0.5f, 1), new Vector2(-440, y), new Vector2(1200, 64), new Vector2(0, 0.5f));
+            }
+            bool cerrar = false;
+            var c = UI.BotonContorno(caja, "Cerrar", 40, () => cerrar = true);
+            UI.Ubicar(c.rt, new Vector2(0.5f, 0), new Vector2(0, 50), new Vector2(300, 96));
+            if (auto) { Captura("glosario"); yield return null; yield return null; cerrar = true; }
+            while (!cerrar) yield return null;
+            Destroy(v.gameObject);
         }
 
         int pistaNivel;

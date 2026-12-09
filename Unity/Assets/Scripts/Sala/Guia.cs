@@ -19,7 +19,8 @@ namespace Linea0.Sala
         [Serializable] public class PasoDatos { public string ancla, texto, espera, gesto; public bool soloCurso; }
         [Serializable] public class GuiaDatos { public string clave; public PasoDatos[] pasos; }
         [Serializable] public class AvisoDatos { public string clave, ancla, texto; public bool soloCurso, soloSolo; }
-        [Serializable] public class Archivo { public GuiaDatos[] guias; public AvisoDatos[] avisos; }
+        [Serializable] public class GlosarioDatos { public string palabra, texto; public int zona; }
+        [Serializable] public class Archivo { public GuiaDatos[] guias; public AvisoDatos[] avisos; public GlosarioDatos[] glosario; }
 
         static Archivo datos;
         public static Archivo Datos => datos ?? (datos = JsonUtility.FromJson<Archivo>(Resources.Load<TextAsset>("guias").text));

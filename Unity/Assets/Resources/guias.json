@@ -17,5 +17,14 @@
     {"clave":"quienpredijo","ancla":"quienpredijo","texto":"Marca las cuadrillas que anotaron bien dónde paró el tren.","soloCurso":true},
     {"clave":"votacion","ancla":"quienpredijo","texto":"Marca las cuadrillas que votaron por la alternativa correcta.","soloCurso":true},
     {"clave":"serpiente","ancla":"vagones","texto":"Aquí no hay prioridad: el tren hace cada paso en orden."}
+  ],
+  "glosario": [
+    {"palabra":"vía","texto":"La recta de los números. Cada estación es un número.","zona":0},
+    {"palabra":"boleto","texto":"Una cuenta. Al soltarlo en la vía, el tren salta.","zona":0},
+    {"palabra":"estación","texto":"Un número de la vía. El destino tiene anillo rojo.","zona":0},
+    {"palabra":"Sin vía","texto":"La vía se tapa: resuelves solo con números.","zona":1},
+    {"palabra":"tramo","texto":"El espacio entre dos estaciones seguidas, por ejemplo del 0 al 1.","zona":3},
+    {"palabra":"expreso","texto":"Un boleto que repite el mismo salto varias veces.","zona":5},
+    {"palabra":"viaje","texto":"Un boleto que repite completo lo del paréntesis.","zona":5}
   ]
 }
