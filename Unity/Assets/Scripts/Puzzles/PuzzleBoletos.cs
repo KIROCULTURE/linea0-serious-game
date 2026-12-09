@@ -31,6 +31,8 @@ namespace Linea0.Puzzles
         bool enChoque;                                // todavía con la mano que no alcanza
         RectTransform[] filas;
         RectTransform fantasma;
+        RectTransform selector;                       // "¿Cuántas veces lo usas?" de un boleto repetible
+        int selectorDe = -1, copiasPedidas = 1;
         int nivelPista;
         RectTransform flecha, flechaLinea, flechaPunta, flechaPildora, manoPista;
         Text flechaTexto;
@@ -58,6 +60,12 @@ namespace Linea0.Puzzles
         int Disponibles(int i) => (i < Base ? todos[i].Copias : 1) - Usados(i);
         int Maximo => enChoque ? todos.Length : P.MaxDistintos;
         bool Cabe(int i) => ruta.Contains(i) || ruta.Distinct().Count() < Maximo;
+        /// <summary>Boleto de la mano con varias copias: se elige cuántas antes de soltarlo, y sale completo.</summary>
+        bool Repetible(int i) => i < Base && todos[i].Copias > 1;
+        /// <summary>Hay que sacarlo de la vía: sobra, o es repetible y tiene otra cantidad que la de la solución.</summary>
+        bool Sobra(int i) => Usados(i) > Quiere(i) || (Repetible(i) && Usados(i) > 0 && Usados(i) != Quiere(i));
+        /// <summary>Copias que pone la prueba automática (y la pista 3): las que pide la solución.</summary>
+        int CopiasAuto(int i) => Repetible(i) && !enChoque ? Mathf.Max(1, Quiere(i) - Usados(i)) : 1;
 
         public override IEnumerator Jugar()
         {
@@ -91,7 +99,7 @@ namespace Linea0.Puzzles
                 {
                     int k = accionPoner; accionPoner = -1;
                     OcultarPista();
-                    yield return Soltar(k);
+                    yield return Soltar(k, copiasPedidas);
                 }
                 else if (accionSacar >= 0)
                 {
@@ -114,6 +122,7 @@ namespace Linea0.Puzzles
             ocupado = true;
             brilla = -1;
             QuitarPista();
+            CerrarSelector();
             Refrescar();
             Borrar();
             while (Guia.EnPantalla) yield return null;
@@ -142,7 +151,16 @@ namespace Linea0.Puzzles
                 else if (limpia) extra = "★ Llegada limpia";
             }
             G.fallasPuzzle = 0;
-            yield return Cartel(true, UI.M(P.cuentaEscrita), P.fraseNombre, extra, "Seguir");
+            yield return Cartel(true, CuentaFinal(), P.fraseNombre, extra, "Seguir");
+        }
+
+        /// <summary>La cuenta de la tarjeta de llegada. Si el jugador soltó los boletos en otro orden que la solución,
+        /// la primera parte es la suya, para que coincida con lo que hizo y con el contador.</summary>
+        string CuentaFinal()
+        {
+            if (ruta.Distinct().SequenceEqual(P.solucion.Distinct())) return UI.M(P.cuentaEscrita);
+            int k = P.cuentaEscrita.IndexOf(" = ");
+            return Cuenta() + " = " + (k >= 0 ? UI.M(P.cuentaEscrita.Substring(k + 3)) : UI.M(Num(Donde())));
         }
 
         /// <summary>Qué acción espera cada objetivo de la guía y cómo la hace la prueba automática.</summary>
@@ -152,7 +170,8 @@ namespace Linea0.Puzzles
             if (ancla.StartsWith("boleto:"))
             {
                 int k = int.Parse(ancla.Substring(7));
-                return (() => ruta.Contains(k), () => accionPoner = k);
+                // en un repetible el paso termina al abrir "¿Cuántas veces?", para que la guía no tape esa ventanita
+                return (() => ruta.Contains(k) || selectorDe == k, () => Poner(k, CopiasAuto(k)));
             }
             if (ancla.StartsWith("via:"))
             {
@@ -169,17 +188,19 @@ namespace Linea0.Puzzles
             {
                 yaFallo = true;
                 for (int i = 0; i < Base; i++)
-                    if (Quiere(i) == 0 && Disponibles(i) > 0 && Cabe(i)) { accionPoner = i; return; }
+                    if (Quiere(i) == 0 && Disponibles(i) > 0 && Cabe(i)) { Poner(i, 1); return; }
             }
             for (int k = ruta.Count - 1; k >= 0 && !enChoque; k--)
-                if (Usados(ruta[k]) > Quiere(ruta[k])) { accionSacar = ruta[k]; return; }
+                if (Sobra(ruta[k])) { accionSacar = ruta[k]; return; }
             if (!enChoque)
                 foreach (int i in P.solucion)
-                    if (Usados(i) < Quiere(i)) { accionPoner = i; return; }
+                    if (Usados(i) < Quiere(i)) { Poner(i, CopiasAuto(i)); return; }
             if (enChoque)
                 for (int i = 0; i < Base; i++)
-                    if (Disponibles(i) > 0) { accionPoner = i; return; }
+                    if (Disponibles(i) > 0) { Poner(i, 1); return; }
         }
+
+        void Poner(int i, int n) { copiasPedidas = n; accionPoner = i; }
 
         // ------------------------------------------------------------------ movimiento
 
@@ -218,7 +239,8 @@ namespace Linea0.Puzzles
             }
         }
 
-        IEnumerator Soltar(int i)
+        /// <summary>Suelta n copias del boleto i (n &gt; 1 solo en los repetibles, elegido en el selector).</summary>
+        IEnumerator Soltar(int i, int n = 1)
         {
             if (i >= todos.Length || Disponibles(i) <= 0) yield break;
             if (!Cabe(i))
@@ -226,40 +248,48 @@ namespace Linea0.Puzzles
                 Avisar(Maximo == 1 ? "Solo un tipo de boleto. Saca el otro." : "Máximo " + Maximo + " boletos distintos.", Paleta.Error);
                 yield break;
             }
+            n = Mathf.Clamp(n, 1, Disponibles(i));
             ocupado = true;
             brilla = -1;
             var boleto = todos[i];
-            var saltos = Saltos(boleto, Donde());
-            foreach (var s in saltos)
+            int largoAntes = ruta.Count;
+            var antesDeSoltar = Donde();
+            for (int c = 0; c < n; c++)
             {
-                if (!V.tunel && s.b.Signo < 0)
+                var saltos = Saltos(boleto, Donde());
+                foreach (var s in saltos)
                 {
-                    // choca con el muro del cero; el boleto no entra
-                    var antes = Donde();
-                    var arco = V.CrearArco(s.a.ToDouble(), 0, s.et, ColorBoleto(boleto, Dec), 130);
-                    yield return T.Mover(Racional.Cero, -1, arco.Progreso);
-                    yield return T.Choque();
-                    if (P.guion == "choque" && !G.tunelAbierto)
+                    if (!V.tunel && s.b.Signo < 0)
                     {
-                        yield return T.Mover(Racional.Parse("1"));
-                        yield return AbrirTunel();
+                        // choca con el muro del cero: el boleto no entra y se deshace todo lo que se soltó esta vez
+                        var arco = Arco(s.a, Racional.Cero, s.et, ColorBoleto(boleto, Dec), false);
+                        yield return T.Mover(Racional.Cero, -1, arco.Progreso);
+                        yield return T.Choque();
+                        if (P.guion == "choque" && !G.tunelAbierto)
+                        {
+                            yield return T.Mover(Racional.Parse("1"));
+                            yield return AbrirTunel();
+                        }
+                        ruta.RemoveRange(largoAntes, ruta.Count - largoAntes);
+                        Refrescar();
+                        DibujarArcos(ruta.Count);
+                        yield return T.Mover(antesDeSoltar);
+                        ocupado = false;
+                        yield break;
                     }
-                    DibujarArcos(ruta.Count);
-                    yield return T.Mover(antes);
-                    ocupado = false;
-                    yield break;
                 }
-            }
-            yield return V.Incluir(saltos.Min(s => s.b.ToDouble()));
-            yield return V.Incluir(saltos.Max(s => s.b.ToDouble()));
-            DibujarArcos(ruta.Count, false);
-            ruta.Add(i);
-            Refrescar();
-            float dur = saltos.Count > 4 ? 0.3f : saltos.Count > 1 ? 0.45f : -1;
-            foreach (var s in saltos)
-            {
-                var a = Arco(s.a, s.b, s.et, ColorBoleto(boleto, Dec), saltos.Count == 1);
-                yield return T.Mover(s.b, dur, a.Progreso);
+                yield return V.Incluir(saltos.Min(s => s.b.ToDouble()));
+                yield return V.Incluir(saltos.Max(s => s.b.ToDouble()));
+                DibujarArcos(ruta.Count, false);
+                ruta.Add(i);
+                Refrescar();
+                int total = saltos.Count * n;
+                float dur = total > 4 ? 0.3f : total > 1 ? 0.45f : -1;
+                foreach (var s in saltos)
+                {
+                    var a = Arco(s.a, s.b, s.et, ColorBoleto(boleto, Dec), saltos.Count == 1);
+                    yield return T.Mover(s.b, dur, a.Progreso);
+                }
             }
             DibujarArcos(ruta.Count);
             ocupado = false;
@@ -275,13 +305,14 @@ namespace Linea0.Puzzles
 
         IEnumerator Sacar(int i)
         {
-            int k = ruta.LastIndexOf(i);
-            if (k < 0) yield break;
+            if (!ruta.Contains(i)) yield break;
             var antes = Donde();
             ocupado = true;
             brilla = -1;
-            ruta.RemoveAt(k);
-            if (i < Base) sacados++;
+            // un repetible sale completo (todas sus copias), para volver a decidir cuántas
+            int n = Repetible(i) ? Usados(i) : 1;
+            for (int c = 0; c < n; c++) ruta.RemoveAt(ruta.LastIndexOf(i));
+            if (i < Base) sacados += n;
             Refrescar();
             var p = Donde();
             yield return V.Incluir(p.ToDouble());
@@ -289,6 +320,12 @@ namespace Linea0.Puzzles
             yield return T.Mover(p);
             string quitado = todos[i].Cuenta(true);
             if (todos[i].operacion == "viaje") quitado = " " + Racional.Menos + quitado.Substring(2);
+            if (n > 1)
+            {
+                var v = todos[i].Valor;
+                string vs = UI.M(Num(v));
+                quitado = " " + Racional.Menos + " " + n + " × " + (v.Signo < 0 ? "(" + vs + ")" : vs);
+            }
             MostrarResta(UI.M(Num(antes)) + quitado + " = " + UI.M(Num(p)));
             G.Captura(P.id + "_saco");
             // si con eso llegó, se deja leer antes de seguir
@@ -298,13 +335,14 @@ namespace Linea0.Puzzles
 
         RectTransform resta;
 
-        /// <summary>"2 − (−3) = 5" bajo el contador durante 2 segundos.</summary>
+        /// <summary>"2 − (−3) = 5" durante 2 segundos, arriba a la derecha del panel.</summary>
         void MostrarResta(string s)
         {
             if (resta != null) Object.Destroy(resta.gameObject);
             var caja = UI.Caja(Pa.panel, "Resta", Paleta.Texto, UI.Pildora);
             caja.raycastTarget = false;
-            resta = UI.Ubicar(caja.rectTransform, new Vector2(0, 1), new Vector2(700, -208), new Vector2(560, 90), new Vector2(0, 1));
+            // arriba a la derecha, en la fila "En la vía": así no tapa los boletos de la mano
+            resta = UI.Ubicar(caja.rectTransform, new Vector2(1, 1), new Vector2(-40, -14), new Vector2(560, 90), new Vector2(1, 1));
             var t = UI.Texto(caja.transform, s, 50, Color.white);
             UI.Llenar(t.rectTransform, 24, 24, 4, 4);
             Object.Destroy(caja.gameObject, 2f);
@@ -353,6 +391,7 @@ namespace Linea0.Puzzles
             ocupado = true;
             accionPoner = accionSacar = -1;
             brilla = -1;
+            CerrarSelector();
             Central("Con estos boletos no se puede llegar.");
             yield return Ease.Pausa(G.auto ? 0.3f : 1.8f);
             enChoque = false;
@@ -386,7 +425,7 @@ namespace Linea0.Puzzles
             brilla = -1;
             if (nivelPista < 2) return true;
             for (int k = ruta.Count - 1; k >= 0 && brilla < 0; k--)
-                if (Usados(ruta[k]) > Quiere(ruta[k])) brilla = ruta[k];
+                if (Sobra(ruta[k])) brilla = ruta[k];
             if (brilla < 0)
                 foreach (int i in P.solucion)
                     if (Usados(i) < Quiere(i)) { brilla = i; break; }
@@ -421,7 +460,7 @@ namespace Linea0.Puzzles
         {
             bool ver = nivelPista >= 3 && brilla >= 0 && !ocupado && !Guia.EnPantalla;
             UI.Boton origen = null;
-            bool sacar = ver && Usados(brilla) > Quiere(brilla);
+            bool sacar = ver && Sobra(brilla);
             if (sacar) fichas.TryGetValue(brilla, out origen);
             else if (ver && brilla < mano.Count) origen = mano[brilla];
             if (origen == null)
@@ -459,7 +498,7 @@ namespace Linea0.Puzzles
             if (brilla < 0) return;
             float onda = Mathf.Abs(Mathf.Sin(Time.time * 5));
             UI.Boton b = null;
-            if (Usados(brilla) > Quiere(brilla)) fichas.TryGetValue(brilla, out b);
+            if (Sobra(brilla)) fichas.TryGetValue(brilla, out b);
             else if (brilla < mano.Count) b = mano[brilla];
             if (b == null) return;
             b.rt.localScale = Vector3.one * (1 + 0.09f * onda);
@@ -558,7 +597,23 @@ namespace Linea0.Puzzles
         void Pedir(int i)
         {
             if (G.Pausado || ocupado || accionPoner >= 0 || accionSacar >= 0 || i >= todos.Length || Disponibles(i) <= 0) return;
-            accionPoner = i;
+            if (!Repetible(i)) { Poner(i, 1); return; }
+            // repetible: primero se decide cuántas veces, así hay que calcular y no ir de a uno mirando el tren
+            if (Usados(i) > 0) { Avisar("Ya está en la vía. Sácalo para cambiar cuántas.", Paleta.Error); return; }
+            bool eraEste = selectorDe == i;
+            CerrarSelector();
+            if (eraEste) return; // tocar el mismo boleto otra vez cierra la ventanita
+            selectorDe = i;
+            int sugerido = nivelPista >= 3 && brilla == i ? Quiere(i) : 1; // la pista 3 deja elegida la cantidad
+            selector = SelectorCopias.Abrir(Pa.overlay, mano[i].rt, Disponibles(i), sugerido,
+                n => { CerrarSelector(); Poner(i, n); }, CerrarSelector);
+        }
+
+        void CerrarSelector()
+        {
+            if (selector != null) Object.Destroy(selector.gameObject);
+            selector = null;
+            selectorDe = -1;
         }
 
         void PedirSacar(int i)
@@ -624,7 +679,8 @@ namespace Linea0.Puzzles
                 mano[i].rt.gameObject.SetActive(i < Base || quedan > 0);
                 mano[i].rt.localScale = Vector3.one;
                 copias[i].text = i < Base && b.Copias > 1 ? "×" + quedan : "";
-                UI.Atenuar(mano[i], ColorBoleto(b, Dec), quedan <= 0);
+                // un repetible que ya está en la vía se ve apagado: para cambiar la cantidad hay que sacarlo
+                UI.Atenuar(mano[i], ColorBoleto(b, Dec), quedan <= 0 || (Repetible(i) && Usados(i) > 0));
             }
             UI.Limpiar(filaVia);
             fichas.Clear();
@@ -646,13 +702,16 @@ namespace Linea0.Puzzles
             }
             var pos = Donde();
             contador.text = Cuenta() + (ruta.Count > 0 ? " = " + UI.M(Num(pos)) : "");
+            // desde el comienzo dice cuánto falta y hacia dónde, para quien no sabe por dónde empezar
             if (pos == Meta) Avisar("¡Llegaste!", Paleta.Racionales);
-            else if (ruta.Count == 0) Avisar("", Paleta.Via);
             else
             {
                 var d = Meta - pos;
+                // hacia dónde falta, en las mismas palabras de los boletos: avanzar o retroceder
+                string hacia = d.Signo > 0 ? " hacia adelante" : " hacia atrás";
                 if (d.Signo < 0) d = -d;
-                Avisar((Pasado() ? "Te pasaste por " : "Te faltan ") + UI.M(Num(d)), Pasado() ? Paleta.Error : Paleta.Via);
+                if (Pasado()) Avisar("Te pasaste por " + UI.M(Num(d)), Paleta.Error);
+                else Avisar("Te faltan " + UI.M(Num(d)) + hacia, Paleta.Via);
             }
         }
     }
