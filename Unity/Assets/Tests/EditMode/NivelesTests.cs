@@ -115,10 +115,13 @@ public class NivelesTests
 
     [Test] public void En24SeSacaElNegativo()
     {
+        // la vía parte con +5, −3 y +2 (el tren en 4); hay que decidir cuál sacar: solo sacar el −3 llega a 7
         var p = CargadorNiveles.Puzzle("2.4");
         var t = p.Todos;
-        Assert.AreEqual(R("2"), t[1].Aplicar(t[0].Aplicar(p.Inicio)));
-        Assert.AreEqual(R("5"), t[0].Aplicar(p.Inicio));
+        Assert.AreEqual(R("4"), t[2].Aplicar(t[1].Aplicar(t[0].Aplicar(p.Inicio))));
+        Assert.AreEqual(R("7"), t[2].Aplicar(t[0].Aplicar(p.Inicio)));
+        Assert.AreNotEqual(R("7"), t[2].Aplicar(t[1].Aplicar(p.Inicio)), "sacar el +5 no llega");
+        Assert.AreNotEqual(R("7"), t[1].Aplicar(t[0].Aplicar(p.Inicio)), "sacar el +2 no llega");
     }
 
     [Test] public void SinViaYJerarquia()

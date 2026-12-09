@@ -588,7 +588,7 @@ Una sola pantalla, sin scroll:
 | 2.1 | 2 → −3 | `−1` rep ≤ 9 · la primera vez que el tren llega al 0 rebota en el muro; se toca el muro y se abre el túnel | "Voy al −3: dejé el auto en el estacionamiento del mall." | 2 − 5 = −3 | "−3 está 3 estaciones antes del cero: es un número negativo." |
 | 2.2 | 3 → −5 | `−8`, `+8`, `−3` · máx 1 | "En Punta Arenas había 3 °C y en la noche bajó 8 grados." | 3 − 8 = −5 | "Los negativos miden lo que está bajo cero." |
 | 2.3 | −3 → 4 | `+3`, `+4`, `−2`, `+6` · máx 2 | "Debo 3 lucas. Me pagan 3 y después 4." | −3 + 3 + 4 = 4 | "−3 y +3 se anulan: juntos dan cero." |
-| 2.4 | parte con `+5` y `−3` ya en la vía (posición 2) → 5 | (nada en la mano) · hay que **sacar** el `−3` | "Tenía 5 lucas y una deuda de 3. Me perdonaron la deuda." | 2 − (−3) = 5 | "Sacar algo negativo es como sumar." |
+| 2.4 | parte con `+5`, `−3` y `+2` ya en la vía (posición 4) → 7 | (nada en la mano) · hay que **decidir** qué boleto sacar; solo sacar el `−3` llega (cambio del 8 de diciembre: antes había un solo boleto posible) | "Voy a la 7, pero en la vía sobra un boleto." | 4 − (−3) = 7 | "Sacar algo negativo es como sumar." |
 | 2.5 | 0 → −6 | `3 saltos de (−2)`, `2 saltos de (−2)`, `+6` · máx 1 | "Bajo 3 veces 2 pisos en el ascensor." | 3 × (−2) = −6 | "Repetir un salto hacia atrás también es multiplicar." |
 | 2.6 | Sin vía | `−4 − 3 = ?` · **−7** · −1 · 1 · 7 | | | |
 
@@ -631,7 +631,7 @@ Una sola pantalla, sin scroll:
 | 0.2, si se pasa | el último boleto de la vía | "Te pasaste. Saca un boleto y el tren vuelve." |
 | 1.1 | el `+1` | "Este boleto se puede usar varias veces. Suéltalo hasta llegar." |
 | 1.3, al llegar | el contador | "Tres saltos iguales se escriben 3 × 4." |
-| 2.4 | el `−3` en la vía | "Saca el −3 de la vía y mira qué pasa." |
+| 2.4 | el destino | "Puedes sacar boletos de la vía. ¿Cuál sobra para llegar aquí?" (no dice cuál, para que el jugador decida) |
 | 5.2 | el boleto `4 viajes de (2 + 3)` | "Este boleto repite completo el viaje de adentro." |
 | Primer Sin vía | la cuenta | "Aquí la vía está tapada. Resuelve con números y después el tren comprueba." |
 
