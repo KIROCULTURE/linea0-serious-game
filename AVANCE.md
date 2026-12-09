@@ -1,5 +1,16 @@
 # AVANCE — Línea 0
 
+## 9 de diciembre · aprendizaje
+- Ronda final sin multiplicar ni dividir fracciones (se sacaron `1/2 × 2/3` y `3/4 : 1/2`). Zona 5 renumerada: 5.1 a 5.8, con un 5.3 nuevo de expresos de fracciones (`4 saltos de 1/2`). En el 5.1 el expreso pasó al final de la mano.
+- `Puzzle.demo`: antes de pedir, el tren prueba el boleto nuevo (1.1, 2.1, 3.1, 4.1 y 5.1). Un test comprueba que la demo no llegue a la meta.
+- "Te pasaste por N: saca un boleto." y la primera vez que se pasa se enciende sola la flecha de la pista 1, sin sumar a las pistas.
+- Resumen al cerrar cada zona (`Zona.animo`, `Zona.resumen`, `Zona.resumenEjemplo`): el ánimo va arriba, en el color de la zona; después "Lo que aprendiste", la regla y el ejemplo. Los textos entran al test de 12 palabras.
+- Zonas 0 y 1 sin reloj ni colección de boletos arriba.
+- Glosario en el "?" (`glosario` en `guias.json`) y tutorial "Antes de empezar" por modo (`tutorial` en `guias.json`, láminas reutilizadas de `ComoJugar.cs`). "Para el profe" tiene "Ver tutorial".
+- Pauta `Presentacion/PRUEBA_CON_ESTUDIANTES.md` y `ESTADO.md` con lo hecho y lo pendiente.
+- Probado: 57 tests y los 4 modos `-auto` a 1366×768 sin excepciones. Se revisaron las capturas de la demo, el resumen, el glosario, el 5.3 nuevo, la zona 0 y los tutoriales.
+- Pendiente: nada de esto se probó a mano con mouse ni con estudiantes; falta el silbato de la llegada limpia y devolver el contexto real a 2.2 y 2.3 (ver `ESTADO.md`).
+
 ## 9 de diciembre · sonido
 - 6 sonidos de Kenney "Interface Sounds" (CC0) en `Resources/Sonidos`, con su licencia y anotados en `CREDITOS.md`.
 - `Vista/Sonido.cs`: clic en todos los botones, soltar y sacar boletos, llegar a la estación, error (pasarse, chocar con el muro, falla) y boleto nuevo. Nada depende de oírlos.

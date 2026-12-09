@@ -614,14 +614,14 @@ Una sola pantalla, sin scroll:
 **Zona 5 · Hora punta (operaciones combinadas)** · Boleto nuevo: el **expreso** `3 saltos de 4` · "Un solo boleto que repite el salto."
 | Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
 |---|---|---|---|---|---|
-| 5.1 | 0 → 14 | `+2`, `3 saltos de 4`, `+3` · máx 2 | "Hora punta: llévame a la 14." | 2 + 3 × 4 = 14 | "3 × 4 es un solo boleto: se calcula entero antes de sumar." |
-| 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
-| 5.3 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
-| 5.4 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
-| 5.5 | Sin vía (ronda final) | `−1,5 + 0,75 = ?` · **−0,75** · 0,75 · −2,25 · 2,25 | | | |
-| 5.6 | Sin vía (ronda final) | `1/2 × 2/3 = ?` · **1/3** · 7/6 · 3/5 · 4/3 | | | |
-| 5.7 | Sin vía (ronda final) | `3/4 : 1/2 = ?` · **3/2** · 3/8 · 2/3 · 1/4 | | | |
-| 5.8 | Sin vía (ronda final) | `−2 × (0,5 + 1/4) = ?` · **−1,5** · −0,75 · 1,5 · −0,5 | | | |
+| 5.1 | 0 → 14 | `+2`, `+3`, `3 saltos de 4` · máx 2 | "Hora punta: llévame a la 14." | 2 + 3 × 4 = 14 | "3 × 4 es un solo boleto: se calcula entero antes de sumar." |
+| 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Voy a la 20. Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
+| 5.3 | 0 → 2 | `4 saltos de 1/2`, `3 saltos de 1/2`, `+1/4` · máx 1 | "Otro pasajero: me bajo en la 2." | 4 × 1/2 = 2 | "4 saltos de 1/2 llegan a 2: 4 × 1/2 = 2." |
+| 5.4 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
+| 5.5 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
+| 5.6 | Sin vía (ronda final) | `−1,5 + 0,75 = ?` · **−0,75** · 0,75 · −2,25 · 2,25 | | | |
+| 5.7 | Sin vía (ronda final) | `−2 × (0,5 + 1/4) = ?` · **−1,5** · −0,75 · 1,5 · −0,5 | | | |
+| 5.8 | Estación sin nombre | √2 · un boleto que nunca llega exacto | | | |
 
 Los boletos repetibles (los de "rep ≤ n") ya no se sueltan de a uno: al tocarlos se abre una ventanita "¿Cuántas veces lo usas?" con − y +, y el botón Soltar pone todas las copias de una vez. Si el boleto ya está en la vía no se pueden agregar más copias: hay que sacarlo, y al sacarlo sale completo.
 
@@ -701,3 +701,13 @@ Abrir ─► 0.1 y 0.2 con guía ─► ¿Con el curso o solo?
 ─► Zonas 1 a 5: [ choque o tarjeta ─► puzzles (soltar, sacar, llegar) ─► Sin vía ]
 ─► Estación sin nombre (√2) ─► control de salida ─► Final
 ```
+
+### 13.5 Ajustes de aprendizaje (9 de diciembre)
+- **Ronda final sin lo que no se enseñó:** salen los Sin vía de `1/2 × 2/3` y `3/4 : 1/2`; el juego nunca enseña a multiplicar ni dividir fracciones.
+- **Paso intermedio en la zona 5:** nuevo 5.3 con expresos de fracciones (`4 saltos de 1/2`) antes del que mezcla negativos; la zona queda 5.1 a 5.8.
+- **Demostración antes de pedir:** en 1.1, 2.1, 3.1, 4.1 y 5.1 el tren prueba el boleto nuevo (campo `demo`) y vuelve al inicio; nunca llega a la meta.
+- **El error explica qué hacer:** "Te pasaste por N: saca un boleto." y la primera vez que se pasa aparece sola la flecha "sobran N", sin contar como pista.
+- **Resumen al cerrar cada zona:** ventana con un ánimo (`animo`, en el color de la zona), "Lo que aprendiste", la regla y un ejemplo grande; textos originales de 12 palabras o menos.
+- **Menos cosas al principio:** en las zonas 0 y 1 no se ven el reloj ni la colección de boletos; aparecen desde la zona 2.
+- **Mini glosario en el "?":** botón "Palabras del juego" con las palabras de la zona actual y las anteriores (`glosario` en `guias.json`).
+- **Tutorial "Antes de empezar":** láminas cortas por modo (6 del curso, 5 del solo, arreglo `tutorial` en `guias.json`), una vez por modo; "Volver a mostrar las guías" lo reinicia y "Para el profe" tiene un botón "Ver tutorial".
