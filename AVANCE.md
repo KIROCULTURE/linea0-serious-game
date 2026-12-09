@@ -3,7 +3,8 @@
 ## 9 de diciembre · sonido
 - 6 sonidos de Kenney "Interface Sounds" (CC0) en `Resources/Sonidos`, con su licencia y anotados en `CREDITOS.md`.
 - `Vista/Sonido.cs`: clic en todos los botones, soltar y sacar boletos, llegar a la estación, error (pasarse, chocar con el muro, falla) y boleto nuevo. Nada depende de oírlos.
-- Opciones tiene "Sonido: Sí/No", que queda guardado en el PC.
+- Música de fondo: "Happy Clappy Loop" de OwlishMedia (CC0, OpenGameArt) en `Resources/Musica`, en loop. Baja a la mitad mientras hay una guía o la pausa, con cambios suaves.
+- Opciones tiene dos barras de volumen (`Vista/BarraVolumen.cs`): "Música" (parte en 50 %, con techo para que nunca tape los efectos) y "Efectos" (parte en 100 %). 0 % apaga. Quedan guardadas en el PC.
 - Probado: 56 tests y `-auto -fallar` sin excepciones.
 
 ## 8 de diciembre · prueba con mouse y votación del Sin vía (rama `votacion-sin-via`)

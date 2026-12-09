@@ -90,6 +90,7 @@ namespace Linea0.Juego
         {
             TeclaPausa();
             TeclasDebug(); // F9 y Shift+F9 (Depuracion.cs)
+            Sonido.Musica(Linea0.Sala.Guia.EnPantalla || Pausado); // música de fondo, más baja con una guía o la pausa
             if (Screen.fullScreen != eraCompleta) { eraCompleta = Screen.fullScreen; AjustarVentana(); }
             // la pista parpadea tras 2 fallas
             if (P != null && P.pista != null)
@@ -311,23 +312,24 @@ namespace Linea0.Juego
             UI.Ubicar(t.rectTransform, new Vector2(0.5f, 1), new Vector2(0, -110), new Vector2(1000, 120));
             bool listo = false;
             // "Apuesta del andén" salió de aquí: con una sola mecánica ya no se usa (opciones.apuesta queda en Sí)
-            UI.Boton bC = null, bS = null, bP = null, bF = null;
+            UI.Boton bC = null, bP = null, bF = null;
             void Refrescar()
             {
                 bC.texto.text = "Guías: " + (opciones.guias ? "Sí" : "No");
-                bS.texto.text = "Sonido: " + (Sonido.Activo ? "Sí" : "No");
                 bP.texto.text = "Modo proyector: " + (opciones.proyector ? "Sí" : "No");
                 bF.texto.text = "Pantalla completa: " + (Screen.fullScreen ? "Sí" : "No") + "  (Alt+Enter)";
                 P.escalador.referenceResolution = opciones.proyector ? new Vector2(1920, 1080) : new Vector2(2200, 1238);
             }
-            bC = BotonMenu(raiz, "", 160, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
-            bS = BotonMenu(raiz, "", 40, () => { Sonido.Alternar(); Refrescar(); });
-            bP = BotonMenu(raiz, "", -80, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
-            bF = BotonMenu(raiz, "", -200, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
-            foreach (var b in new[] { bC, bS, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 104);
-            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -320, () => { Linea0.Sala.Guia.Olvidar(); });
-            bO.rt.sizeDelta = new Vector2(1000, 104);
-            BotonMenu(raiz, "Volver", -440, () => listo = true);
+            bC = BotonMenu(raiz, "", 210, () => { opciones.guias = !opciones.guias; PlayerPrefs.SetInt("linea0_guias", opciones.guias ? 1 : 0); Refrescar(); });
+            // volumen con barras: se arrastran de 0 % (apagado) a 100 %
+            BarraVolumen.Crear(raiz, "Música", 100, Sonido.VolumenMusica, v => Sonido.VolumenMusica = v);
+            BarraVolumen.Crear(raiz, "Efectos", -10, Sonido.VolumenEfectos, v => Sonido.VolumenEfectos = v);
+            bP = BotonMenu(raiz, "", -120, () => { opciones.proyector = !opciones.proyector; Refrescar(); });
+            bF = BotonMenu(raiz, "", -230, () => { Screen.fullScreen = !Screen.fullScreen; StartCoroutine(RefrescarLuego(Refrescar)); });
+            foreach (var b in new[] { bC, bP, bF }) b.rt.sizeDelta = new Vector2(1000, 96);
+            var bO = BotonMenu(raiz, "Volver a mostrar las guías", -340, () => { Linea0.Sala.Guia.Olvidar(); });
+            bO.rt.sizeDelta = new Vector2(1000, 96);
+            BotonMenu(raiz, "Volver", -450, () => listo = true);
             Refrescar();
             while (!listo) yield return null;
             Destroy(raiz.gameObject);
