@@ -9,6 +9,8 @@
   - No hay segundo intento: la respuesta ya se vio. En el modo solo sigue igual (elegir y reintentar).
   - Reporte: "Votos correctos en la vía tapada (de 4)". El "1er intento" de un Sin vía cuenta si acertó al menos la mitad de las cuadrillas.
 - Probado: 56 tests (el de avisos ahora espera 8) y `-auto`, `-auto -fallar`, `-auto -demo` y `-auto -solo` a 1366×768, sin excepciones.
+- **2.4 con decisión:** la vía parte con `+5 −3 +2` (el tren en 4) y la meta es 7. El jugador tiene que decidir qué boleto sacar; solo sacar el `−3` llega (`4 − (−3) = 7`). La guía ya no dice cuál sacar. Cambiados `niveles.json`, `guias.json`, el GDD (13.2 y 13.3) y el test `En24SeSacaElNegativo`. Probado con `-auto -fallar`.
+- **Teclas de depuración** (`Juego/Depuracion.cs`): F9 salta el puzzle sin preguntar; Shift+F9 abre o cierra un panel arriba a la izquierda con estado, modo, turno, puntos, id, meta, solución, intentos y pistas. Funcionan también en la build. Probadas a mano.
 - **Pendiente 5 cerrado:** la lupa y el divisor de 5.1/5.2 eran de los puzzles viejos de Compás y Rueda, que ya no se juegan (GDD 13.1). Las frases largas las cubre el test de 12 palabras.
 - Vistos en la prueba con mouse, sin arreglar todavía:
   - 0.2: la tarjeta de llegada dice `0 + 2 + 3` aunque el jugador hizo `0 + 3 + 2`.

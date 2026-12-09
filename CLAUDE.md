@@ -19,7 +19,7 @@ Si llegas nuevo al proyecto (por ejemplo, el Claude de Bastián), lee esta secci
 - `Imprimibles/`: la hoja de cuadrilla. `Presentacion/`: cómo abrir el juego y el guion para presentarlo. `docs/`: el programa de matemática, las maquetas y las capturas.
 - Las builds no van en git (`.gitignore`), salvo la de la versión presentada. Las anteriores están en los releases del repo.
 
-**Cómo probar.** Tests en `Window > General > Test Runner > EditMode`, o por consola (sección Unity, más abajo). Build con `Tools > Línea 0 > Build Windows`. Sobre la build, `Linea0.exe -auto` juega todo solo; también existen `-auto -fallar`, `-auto -solo`, `-auto -demo` y `-capturas <carpeta>`.
+**Cómo probar.** Tests en `Window > General > Test Runner > EditMode`, o por consola (sección Unity, más abajo). Build con `Tools > Línea 0 > Build Windows`. Sobre la build, `Linea0.exe -auto` juega todo solo; también existen `-auto -fallar`, `-auto -solo`, `-auto -demo` y `-capturas <carpeta>`. Jugando, F9 salta el puzzle y Shift+F9 muestra un panel con los datos del puzzle (`Juego/Depuracion.cs`).
 
 **Lo que quedó pendiente** (detalle en `AVANCE.md`):
 - La prueba a mano con mouse se hizo el 8 de diciembre (zonas 0 a 2, pausa, Opciones y Elegir zona) y no hubo errores. Las zonas 3 a 5 solo se probaron con `-auto`.
