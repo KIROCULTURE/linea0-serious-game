@@ -387,9 +387,9 @@ Si las pruebas pasan de 28 min con un curso típico, se acortan los textos de la
 | Operaciones con racionales (suma, multiplicación, división) | 3.5–3.8, 4.6–4.9, 6.5 |
 
 ### 9.4 Preguntas del control (entrada y salida)
-1. "Un expreso da 5 saltos de 3 desde el 0. ¿En qué estación queda?" · 1) 8 · 2) **15** · 3) 53 · 4) 2
+1. "¿Cuánto es 5 × 3?" · 1) 8 · 2) **15** · 3) 53 · 4) 2
 2. "Estás en el piso −1 del mall y subes 3 pisos. ¿En qué piso quedas?" · 1) −4 · 2) **2** · 3) 4 · 4) −2
-3. "Divides el tramo en 8 partes y avanzas 4. ¿Qué fracción es igual?" · 1) 1/4 · 2) 4/4 · 3) **1/2** · 4) 8/4
+3. "¿Qué fracción es igual a 4/8?" · 1) 1/4 · 2) 4/4 · 3) **1/2** · 4) 8/4
 4. "¿Cuál es igual a 3/10?" · 1) 3,10 · 2) **0,3** · 3) 0,03 · 4) 30
 5. "¿Cuál NO se puede escribir como fracción?" · 1) 0,5 · 2) −3 · 3) **√2** · 4) 0,333…
 6. "¿Cuánto es 6 − 2 × 3?" · 1) 12 · 2) **0** · 3) −12 · 4) 6
@@ -608,7 +608,8 @@ Una sola pantalla, sin scroll:
 | 4.2 | 0 → 0,35 | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Me bajo en 0,35. Ni un poquito antes." | 3 × 0,1 + 5 × 0,01 = 0,35 | "Cada cifra después de la coma es un tamaño de salto." |
 | 4.3 | 0 → letrero "¼" | `+0,1` rep ≤ 9, `+0,01` rep ≤ 9 · máx 2 | "Compré ¼ de kilo de pan. ¿Cuánto marca la pesa?" | 2 × 0,1 + 5 × 0,01 = 0,25 = ¼ | "¼ y 0,25 son el mismo lugar con dos nombres." |
 | 4.4 | 1,5 → 2,25 | `+0,75`, `−0,2`, `+2,1` · máx 1 | "Llevo 1,5 km caminando y me faltan 0,75." | 1,5 + 0,75 = 2,25 | "Se suman las cifras del mismo tamaño de salto." |
-| 4.5 | Sin vía | `0,5 + 0,25 = ?` · 0,30 · **0,75** · 0,525 · 7,5 | | | |
+| 4.5 | Estación sin nombre (sin puntaje) | lupa con guion · 0 → letrero "1/3" | "Me bajo en la parada 1/3. ¿Cuánto marca en decimales?" | 1/3 = 0,333… | "0,333… nunca termina, pero igual es una fracción: 1/3." (decimal periódico) |
+| 4.6 | Sin vía | `0,5 + 0,25 = ?` · 0,30 · **0,75** · 0,525 · 7,5 | | | |
 
 **Zona 5 · Hora punta (operaciones combinadas)** · Boleto nuevo: el **expreso** `3 saltos de 4` · "Un solo boleto que repite el salto."
 | Id | Inicio → meta | En la mano | Pedido | Cuenta | Nombra |
@@ -617,10 +618,16 @@ Una sola pantalla, sin scroll:
 | 5.2 | 0 → 20 | `4 viajes de (2 + 3)`, `+2`, `4 saltos de 3` · máx 2 | "Hago el mismo viaje 4 veces." | (2 + 3) × 4 = 20 | "El paréntesis es un viaje que se repite completo." |
 | 5.3 | 0 → 1 | `4 saltos de (−½)`, `6 saltos de 0,5`, `+2`, `3 saltos de 0,5` · máx 2 | "Último pasajero de la hora punta." | 4 × (−½) + 6 × 0,5 = −2 + 3 = 1 | "Primero se calcula cada boleto entero; después se juntan." |
 | 5.4 | Sin vía | `(−2) · 3 + 10 : 2 = ?` · **−1** · 2 · 7 · −11 | | | |
+| 5.5 | Sin vía (ronda final) | `−1,5 + 0,75 = ?` · **−0,75** · 0,75 · −2,25 · 2,25 | | | |
+| 5.6 | Sin vía (ronda final) | `1/2 × 2/3 = ?` · **1/3** · 7/6 · 3/5 · 4/3 | | | |
+| 5.7 | Sin vía (ronda final) | `3/4 : 1/2 = ?` · **3/2** · 3/8 · 2/3 · 1/4 | | | |
+| 5.8 | Sin vía (ronda final) | `−2 × (0,5 + 1/4) = ?` · **−1,5** · −0,75 · 1,5 · −0,5 | | | |
+
+Los boletos repetibles (los de "rep ≤ n") ya no se sueltan de a uno: al tocarlos se abre una ventanita "¿Cuántas veces lo usas?" con − y +, y el botón Soltar pone todas las copias de una vez. Si el boleto ya está en la vía no se pueden agregar más copias: hay que sacarlo, y al sacarlo sale completo.
 
 `4 viajes de (2 + 3)` es un tipo de boleto nuevo ("viaje"): el tren hace `+2` y `+3` cuatro veces seguidas. Vale (2 + 3) × 4.
 
-**Cierre · Estación sin nombre (reales, 30 s, sin puntaje):** aparece una estación entre 1 y 2. El tren prueba solo con boletos de ½, ¼, 0,1 y 0,01 y nunca llega exacto: el contador muestra 1,4 → 1,41 → 1,414 → 1,4142… Central: "Hay puntos de la vía que ningún boleto alcanza, como √2 = 1,41421… Son los irracionales. Con ellos la recta queda completa: los números reales." Después viene el control de salida y el final.
+**Cierre · Estación sin nombre (reales, 30 s, sin puntaje; es el puzzle 5.9):** aparece una estación entre 1 y 2. El tren prueba solo con boletos de ½, ¼, 0,1 y 0,01 y nunca llega exacto: el contador muestra 1,4 → 1,41 → 1,414 → 1,4142… Central: "Hay puntos de la vía que ningún boleto alcanza, como √2 = 1,41421… Son los irracionales. Con ellos la recta queda completa: los números reales." Después viene el control de salida y el final.
 
 ### 13.3 Guías (reemplazan las de la sección 12 para Boletos)
 | Cuándo | Objetivo | Texto |
@@ -629,7 +636,7 @@ Una sola pantalla, sin scroll:
 | 0.1 | el `+2` (gesto arrastrar hasta la vía) | "Arrastra el boleto hasta la vía. El tren salta." |
 | 0.1 | el contador | "Mira: 0 + 2 = 2. Así se escribe lo que hiciste." |
 | 0.2, si se pasa | el último boleto de la vía | "Te pasaste. Saca un boleto y el tren vuelve." |
-| 1.1 | el `+1` | "Este boleto se puede usar varias veces. Suéltalo hasta llegar." |
+| 1.1 | el `+1` | "Toca el boleto y elige cuántas veces usarlo para llegar." |
 | 1.3, al llegar | el contador | "Tres saltos iguales se escriben 3 × 4." |
 | 2.4 | el destino | "Puedes sacar boletos de la vía. ¿Cuál sobra para llegar aquí?" (no dice cuál, para que el jugador decida) |
 | 5.2 | el boleto `4 viajes de (2 + 3)` | "Este boleto repite completo el viaje de adentro." |

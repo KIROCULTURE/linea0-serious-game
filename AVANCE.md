@@ -12,11 +12,17 @@
 - **2.4 con decisión:** la vía parte con `+5 −3 +2` (el tren en 4) y la meta es 7. El jugador tiene que decidir qué boleto sacar; solo sacar el `−3` llega (`4 − (−3) = 7`). La guía ya no dice cuál sacar. Cambiados `niveles.json`, `guias.json`, el GDD (13.2 y 13.3) y el test `En24SeSacaElNegativo`. Probado con `-auto -fallar`.
 - **Teclas de depuración** (`Juego/Depuracion.cs`): F9 salta el puzzle sin preguntar; Shift+F9 abre o cierra un panel arriba a la izquierda con estado, modo, turno, puntos, id, meta, solución, intentos y pistas. Funcionan también en la build. Probadas a mano.
 - **Pendiente 5 cerrado:** la lupa y el divisor de 5.1/5.2 eran de los puzzles viejos de Compás y Rueda, que ya no se juegan (GDD 13.1). Las frases largas las cubre el test de 12 palabras.
-- Vistos en la prueba con mouse, sin arreglar todavía:
-  - 0.2: la tarjeta de llegada dice `0 + 2 + 3` aunque el jugador hizo `0 + 3 + 2`.
-  - 2.1: las etiquetas `−1` se enciman junto al muro.
-  - "Apuesta del andén" (Opciones) y "Con refuerzo" (Elegir zona) ya no hacen nada.
-  - En el Sin vía del modo solo, la cuenta regresiva tapa la ecuación.
+- **Accesibilidad y jugabilidad (arreglado después de la prueba con mouse):**
+  - La tarjeta de llegada muestra la cuenta real, en el orden que hizo el jugador (0.2 ya no dice `0 + 2 + 3` si hizo `0 + 3 + 2`).
+  - El mensaje dice "Te faltan N hacia adelante/atrás" desde el inicio.
+  - El aviso de la resta se movió arriba a la derecha y la etiqueta del arco del muro de 2.1 ya no se encima.
+  - Quitadas las opciones muertas: "Apuesta del andén" (Opciones) y "Con refuerzo" (Elegir zona).
+  - Elegir copias: los boletos repetibles abren la ventanita "¿Cuántas veces lo usas?" (`Vista/SelectorCopias.cs`) y se sueltan todas las copias de una vez. Si ya están en la vía no se agregan más; al sacarlos salen completos. El muro del cero deshace todo lo soltado. Guía 1.1 nueva.
+  - Control de entrada sin jerga: "¿Cuánto es 5 × 3?" y "¿Qué fracción es igual a 4/8?".
+  - Decimal periódico: 4.5 nuevo (estación sin nombre con 1/3 = 0,333…); el Sin vía pasa a 4.6.
+  - Ronda final de Zona 5: Sin vía 5.5 a 5.8 (−1,5 + 0,75; 1/2 × 2/3; 3/4 : 1/2; −2 × (0,5 + 1/4)); la Estación sin nombre (√2) pasa a 5.9. Ahora son 33 puzzles.
+  - Probado: 56 tests en verde y los 4 modos `-auto` a 1366×768 sin excepciones; capturas revisadas. El selector no sale en `-auto` (suelta directo), así que se prueba a mano.
+- Sin arreglar todavía: en el Sin vía del modo solo, la cuenta regresiva tapa la ecuación.
 
 ## Ronda 4 · Linea0_R_UnaMecanica_0922.zip (la actual)
 - Textos de pantalla nuevos en `niveles.json` y `guias.json`; el 2.2 ya no muestra °C. Sin cambios de código.
