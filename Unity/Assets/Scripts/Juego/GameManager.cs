@@ -121,7 +121,7 @@ namespace Linea0.Juego
             EnPartida(true);
             P.MostrarJuego(true);
             var zona = CargadorNiveles.Zona(0);
-            P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora);
+            P.Zona(zona.nombre, Paleta.Hex(zona.color), zona.hora, 0);
             Marcador.Refrescar(P, S);
             Coleccion(0, false);
             foreach (var p in PuzzlesDe(0, true)) yield return JugarPuzzle(p);
@@ -457,7 +457,7 @@ namespace Linea0.Juego
             var col = Paleta.Hex(zona.color);
             P.MostrarJuego(true);
             P.LimpiarPuzzle();
-            P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora);
+            P.Zona("Zona " + z + " · " + zona.nombre, col, zona.hora, z);
             Marcador.Refrescar(P, S);
             MostrarPrioridad(false);
             // en las zonas con choque el boleto aparece recién al pasarse
@@ -543,7 +543,7 @@ namespace Linea0.Juego
             fallasPuzzle = 0;
             pistaNivel = 0;
             saltar = false;
-            if (EsSinNombre(p)) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15");
+            if (EsSinNombre(p)) P.Zona("Estación sin nombre", Paleta.Irracionales, "18:15", 5);
             bool fin = false;
             Coroutine c = null;
             IEnumerator Envolver() { yield return Corrutinas.Plano(pz.Jugar()); fin = true; }

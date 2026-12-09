@@ -107,7 +107,7 @@ namespace Linea0.Vista
             return p;
         }
 
-        public void Zona(string titulo, Color color, string hora)
+        public void Zona(string titulo, Color color, string hora, int numero)
         {
             zonaPill.color = color;
             zonaTexto.text = titulo.ToUpperInvariant();
@@ -119,6 +119,9 @@ namespace Linea0.Vista
             if (pref > 430) zonaTexto.fontSize = (int)(34 * 430 / pref);
             zonaTexto.color = Paleta.TextoSobre(color);
             reloj.text = hora;
+            // al principio hay menos cosas en pantalla: la hora y la colección de boletos se ven desde la zona 2
+            reloj.gameObject.SetActive(numero >= 2);
+            coleccion.gameObject.SetActive(numero >= 2);
         }
 
         /// <summary>Muestra quién habla: la Central (radio) o un pasajero (cápsula de color).</summary>
